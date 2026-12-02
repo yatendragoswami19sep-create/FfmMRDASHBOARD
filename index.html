@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Field Rx - Field Desk</title>
+  <title>FieldRx - Field Desk</title>
   
-  <meta name="theme-color" content="#0b1329">
+  <meta name="theme-color" content="#0D6E5B">
   <meta name="mobile-web-app-capable" content="yes">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -14,91 +14,280 @@
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
 
   <style>
-    :root { 
-      --primary: #0284c7; 
-      --primary-dark: #0369a1;
-      --emerald: #10b981; 
-      --emerald-dark: #047857;
-      --amber: #f59e0b; 
-      --danger: #ef4444; 
-      --navy: #0b1329; 
-      --bg: #f8fafc; 
-      --card: #ffffff; 
-      --border-dark: #334155; 
-      --text: #0f172a; 
+    :root {
+      --emerald-deep: #06232c;
+      --emerald-main: #0D6E5B;
+      --emerald-mid: #14967d;
+      --bg-sage: #06232c;
+      --card: #ffffff;
+      --text: #0f172a;
+      --text-muted: #64748b;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: #cbd5e1; min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; }
-    .app-screen { width: 100%; max-width: 440px; min-height: 100vh; background: var(--bg); display: flex; flex-direction: column; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.15); overflow-x: hidden; }
-    
-    .top-navbar { background: var(--navy); color: white; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 50; border-bottom: 2px solid #1e293b; }
-    
-    .punch-btn { padding: 7px 14px; min-width: 105px; border-radius: 8px; font-size: 11.5px; font-weight: 800; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; color: white; background: #334155; transition: all 0.2s ease; }
-    .punch-btn.punched-in { background: var(--emerald) !important; box-shadow: 0 0 10px rgba(16, 185, 129, 0.4); }
-    
-    .nav-action-btn { background: #1e293b; border: 1.5px solid #334155; color: #f8fafc; padding: 7px 10px; border-radius: 8px; cursor: pointer; font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
-    
-    .session-info-bar { background: #e0f2fe; padding: 7px 14px; font-size: 11px; font-weight: 700; color: #0284c7; display: flex; justify-content: space-between; border-bottom: 1px solid #bae6fd; }
-    .dashboard-body { padding: 12px 12px 40px 12px; flex: 1; overflow-y: auto; }
 
-    .geofence-radar-badge {
-      background: #eff6ff;
-      border: 1px dashed #0284c7;
-      border-radius: 8px;
-      padding: 8px 10px;
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: #03151b; min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; color: var(--text); }
+    .app-screen {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      background: radial-gradient(circle at 20% 0%, #0d3a47 0%, #06232c 48%, #041920 100%);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+      overflow-x: hidden;
+      padding-bottom: 36px;
+    }
+
+    /* Royal Navy Top Bar */
+    .top-bar {
+      padding: 14px 16px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 17px;
+      font-weight: 900;
+      color: #a7f3d0;
+      letter-spacing: -0.3px;
+    }
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0D6E5B, #095243);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(13, 110, 91, 0.22);
+    }
+    .top-mini-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(15, 48, 66, 0.85) !important;
+      border: 1px solid rgba(125, 211, 252, 0.28) !important;
+      color: #e0f2fe !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+    }
+    #lbl-session-timer {
+      background: rgba(12, 45, 58, 0.78) !important;
+      color: #a7f3d0 !important;
+      border: 1px solid rgba(110, 231, 183, 0.3) !important;
+    }
+
+    .main-container { padding: 8px 14px 28px; flex: 1; }
+
+    /* 1. ROYAL NAVY & SAPPHIRE GLASSMORPHIC HERO BANNER WITH GOLDEN-CYAN LIGHT WAVE */
+    .slim-hero-banner {
+      background: radial-gradient(circle at 82% 25%, rgba(56, 189, 248, 0.35) 0%, transparent 48%),
+                  radial-gradient(ellipse at 50% 105%, rgba(251, 191, 36, 0.28) 0%, rgba(45, 212, 191, 0.18) 38%, transparent 70%),
+                  linear-gradient(135deg, #0b1f44 0%, #12366b 55%, #174b82 100%);
+      border-radius: 24px;
+      padding: 18px 18px;
+      color: #ffffff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 14px 30px rgba(3, 15, 34, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(147, 197, 253, 0.28);
+    }
+    .slim-hero-banner::after {
+      content: "";
+      position: absolute;
+      right: -14px;
+      top: -22px;
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.03) 68%);
+      pointer-events: none;
+    }
+    .banner-left { flex: 1.1; min-width: 0; position: relative; z-index: 2; }
+    .banner-welcome { font-size: 18.5px; font-weight: 900; color: #ffffff; line-height: 1.2; letter-spacing: -0.4px; }
+    .banner-date { font-size: 11.5px; font-weight: 700; color: #6ee7b7; margin-top: 4px; }
+    .banner-right { flex: 1; text-align: right; position: relative; z-index: 2; }
+    .banner-quote {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #e0f2fe;
+      line-height: 1.42;
+    }
+
+    /* 2. 6 JEWEL-TONE GLOSSY GLASSMORPHIC SQUIRCLE CARDS */
+    .icon-grid-6 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 11px;
+      margin-bottom: 13px;
+    }
+    .tile-card {
+      border-radius: 24px;
+      padding: 17px 8px 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border: 1.5px solid rgba(255, 255, 255, 0.42);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.55);
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      position: relative;
+      min-height: 114px;
+      overflow: hidden;
+    }
+    .tile-card::before {
+      content: "";
+      position: absolute;
+      top: -24px;
+      left: -18px;
+      width: 90px;
+      height: 65px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0) 75%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .tile-card:active { transform: scale(0.95); }
+
+    /* Jewel-Tone Glossy Gradients matching Photo 1 */
+    .bg-mint-soft { background: linear-gradient(155deg, #a5f3fc 0%, #38bdf8 48%, #0284c7 100%); }
+    .bg-teal-peach { background: linear-gradient(155deg, #34d399 0%, #0d9488 55%, #065f46 100%); border-color: rgba(167, 243, 208, 0.65); }
+    .bg-amber-soft { background: linear-gradient(155deg, #fde68a 0%, #fbbf24 50%, #d97706 100%); }
+    .bg-aqua-soft { background: linear-gradient(155deg, #ccfbf1 0%, #5eead4 52%, #14b8a6 100%); }
+    .bg-gold-soft { background: linear-gradient(155deg, #fef08a 0%, #eab308 52%, #b45309 100%); }
+    .bg-purple-soft { background: linear-gradient(155deg, #ddd6fe 0%, #8b5cf6 52%, #5b21b6 100%); }
+
+    .tile-svg-wrap {
+      width: 46px;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.16));
+    }
+    .tile-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #081c24;
+      text-align: center;
+      line-height: 1.2;
+      letter-spacing: -0.2px;
+    }
+    .bg-teal-peach .tile-label,
+    .bg-purple-soft .tile-label {
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+    .tile-sub-pill {
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.35);
+      display: none;
+    }
+    .tile-card.is-active .tile-sub-pill { display: block; }
+    .tile-card.is-active { border-color: #6ee7b7; box-shadow: 0 10px 24px rgba(16, 185, 129, 0.32); }
+
+    /* 3. TARGET & PERFORMANCE GLASS PILL CARDS */
+    .perf-full-card {
+      background: linear-gradient(135deg, rgba(226, 238, 245, 0.94) 0%, rgba(203, 222, 235, 0.92) 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      border-radius: 22px;
+      padding: 13px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 9px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24);
+      cursor: pointer;
+      margin-bottom: 14px;
+      transition: transform 0.14s ease;
+    }
+    .perf-full-card:active { transform: scale(0.98); }
+    .perf-title { font-size: 14px; font-weight: 900; color: #0f172a; line-height: 1.2; }
+    .perf-sub { font-size: 10.5px; font-weight: 600; color: #334155; margin-top: 2px; }
+
+    /* 4. TODAY'S ACTIVITY SUMMARY CARD (Shown until route selected, or compact above list) */
+    .activity-card {
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 16px 18px;
+      border: 1px solid #e2ece8;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.045);
+      margin-bottom: 14px;
+    }
+    .activity-heading { font-size: 16px; font-weight: 900; color: #0f172a; margin-bottom: 10px; }
+    .activity-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 13px;
+    }
+    .activity-row:last-of-type { border-bottom: none; }
+    .activity-key { color: #334155; font-weight: 600; }
+    .activity-val { font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 6px; }
+    .status-dot { width: 9px; height: 9px; border-radius: 50%; background: #f59e0b; display: inline-block; }
+    .status-dot.online { background: #10b981; }
+    .activity-footer-prompt {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: #64748b;
+    }
+
+    /* 5. DOCTOR LIST CONTAINER (Hidden until MR selects a Route) */
+    #route-doctors-section { display: none; }
+
+    .radar-strip {
+      background: #ffffff;
+      border: 1px solid #bce3da;
+      border-radius: 14px;
+      padding: 9px 12px;
       margin-bottom: 10px;
       font-size: 11px;
       font-weight: 700;
-      color: #0369a1;
+      color: #0D6E5B;
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
 
-    .active-belt-banner {
-      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 60%, #172554 100%);
-      border: 2px solid #38bdf8;
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
-      color: #ffffff;
-    }
-
-    .custom-select-trigger {
+    .doctor-item {
       background: #ffffff;
-      border: 1.5px solid #38bdf8;
-      border-radius: 8px;
-      padding: 9px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-      color: #0f172a;
-      font-size: 12.5px;
-      font-weight: 800;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      border: 1px solid #dceae5;
+      border-radius: 18px;
+      padding: 13px 14px;
+      margin-bottom: 11px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
     }
-
-    /* Doctor cards with proper gap */
-    .doctor-item { 
-      background: #ffffff; 
-      border: 2px solid #64748b; 
-      border-radius: 10px; 
-      padding: 11px 13px; 
-      margin-bottom: 14px; 
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-      position: relative;
-    }
-    .doctor-item.pending-card {
-      background: #ffffff;
-      border-color: #2563eb;
-      border-left: 5px solid #2563eb;
-    }
+    .doctor-item.pending-card { border-left: 4px solid #0D6E5B; }
     .doctor-item.in-geofence {
       border-color: #f59e0b;
       background: #fffbeb;
-      border-left: 5px solid #f59e0b;
+      border-left: 4px solid #f59e0b;
       animation: pulseBorder 1.5s infinite;
     }
     @keyframes pulseBorder {
@@ -106,196 +295,671 @@
       70% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
       100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
     }
-    .doctor-item.visit-completed { 
-      border-color: #059669; 
-      background: #f0fdf4; 
-      border-left: 5px solid #059669;
-      opacity: 0.92;
+    .doctor-item.visit-completed {
+      border-color: #a7f3d0;
+      background: #f2fcf7;
+      border-left: 4px solid #10b981;
     }
-
     .seq-badge {
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: #0f172a;
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      background: #0D6E5B;
       color: white;
-      font-size: 10px;
+      font-size: 10.5px;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      margin-right: 6px;
+      margin-right: 7px;
       flex-shrink: 0;
     }
-
-    .doctor-name-text {
-      font-size: 13.8px;
-      font-weight: 800;
-      color: #0f172a;
-      line-height: 1.25;
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
+    .doctor-name-text { font-size: 13.8px; font-weight: 800; color: #0f172a; display: flex; align-items: center; flex-wrap: wrap; }
     .btn-pin-loc {
       width: 22px;
       height: 22px;
-      border-radius: 5px;
+      border-radius: 6px;
       background: #fef3c7;
-      border: 1.2px solid #f59e0b;
+      border: 1px solid #f59e0b;
       color: #b45309;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 11px;
-      font-weight: 900;
+      font-size: 10px;
       cursor: pointer;
       margin-left: 6px;
     }
-
-    .text-input { width: 100%; padding: 8px 10px; border: 1.5px solid #94a3b8; border-radius: 7px; font-size: 12px; font-weight: 600; color: var(--text); background: #ffffff; margin-bottom: 7px; outline: none; }
-    .btn-main { width: 100%; padding: 9px 10px; border: 1.5px solid transparent; border-radius: 7px; font-size: 12px; font-weight: 800; color: white; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
-    .btn-blue { background: #0284c7; border-color: #0369a1; }
-    .btn-green { background: #10b981; border-color: #047857; }
-
-    .drawer-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(3px); z-index: 400; display: none; }
-    .side-drawer { position: fixed; top: 0; right: -360px; width: 86%; max-width: 350px; height: 100%; background: #f8fafc; z-index: 500; overflow-y: scroll; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding: 14px 12px 80px 12px; box-shadow: -5px 0 25px rgba(0,0,0,0.3); transition: right 0.28s ease-in-out; border-left: 2px solid var(--navy); }
-    .side-drawer.drawer-open { right: 0; }
-
-    .sheet-picker-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(4px); z-index: 10005; display: none; align-items: flex-end; justify-content: center; }
-    .sheet-picker-modal { background: #ffffff; width: 100%; max-width: 440px; max-height: 72vh; border-radius: 20px 20px 0 0; display: flex; flex-direction: column; animation: slideUp 0.22s ease-out; box-shadow: 0 -10px 30px rgba(0,0,0,0.3); }
-    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-    .sheet-header { padding: 14px 16px; border-bottom: 1.5px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; background: #f8fafc; border-radius: 20px 20px 0 0; }
-    .sheet-options-list { padding: 12px; overflow-y: auto; flex: 1; }
-    
-    .sheet-item-card {
-      background: #ffffff;
-      border: 1.5px solid #e2e8f0;
+    .doctor-actions-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 10px; }
+    .doctor-action {
+      border: 0;
       border-radius: 10px;
-      padding: 11px 13px;
-      margin-bottom: 7px;
+      padding: 8px 7px;
+      font-size: 11px;
+      font-weight: 800;
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: center;
+      gap: 5px;
       cursor: pointer;
-      transition: all 0.15s ease;
+      min-height: 35px;
     }
-    .sheet-item-card:active { background: #f0f9ff; border-color: #0284c7; }
-    .sheet-item-card.selected { border-color: #0284c7; background: #eff6ff; }
+    .doctor-action.pob { background: #fff4e5; color: #b45309; }
+    .doctor-action.cash { background: #e6f7ef; color: #047857; }
+    .doctor-action.pin { background: #e8f1ff; color: #1d4ed8; }
+    .doctor-action.view { background: #f3e8ff; color: #6d28d9; }
 
-    .popup-modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(4px); z-index: 600; display: none; align-items: center; justify-content: center; padding: 14px; }
-    .popup-modal-content { background: white; border-radius: 14px; width: 100%; max-width: 420px; padding: 16px; border: 2px solid var(--border-dark); max-height: 90vh; overflow-y: auto; }
-    #collections-dropdown-panel { display: none; background: #0b1329; border-bottom: 2px solid #334155; padding: 10px 12px; color: white; }
+    /* DESIGNER MODERN IN-APP DIALOG & TOAST (Replaces browser 'This page says') */
+    .fx-dialog-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 35, 33, 0.62);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 999999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .fx-dialog-card {
+      background: linear-gradient(180deg, #ffffff 0%, #f6fbf9 100%);
+      width: 100%;
+      max-width: 365px;
+      border-radius: 26px;
+      padding: 22px 20px 18px;
+      box-shadow: 0 24px 60px rgba(6, 40, 36, 0.32), 0 0 0 1px rgba(255,255,255,0.9);
+      animation: fxPopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      text-align: center;
+    }
+    @keyframes fxPopIn {
+      from { transform: scale(0.92) translateY(10px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .fx-dialog-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 17px;
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      background: linear-gradient(135deg, #0B3B36, #14967d);
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(13, 110, 91, 0.25);
+    }
+    .fx-dialog-title {
+      font-size: 17.5px;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: -0.3px;
+      margin-bottom: 6px;
+    }
+    .fx-dialog-msg {
+      font-size: 13px;
+      font-weight: 600;
+      color: #475569;
+      line-height: 1.5;
+      margin-bottom: 16px;
+      white-space: pre-line;
+    }
+    .fx-swap-box {
+      background: #f0f9f6;
+      border: 1.5px solid #bfe6da;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+    .fx-swap-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #0f172a;
+      padding: 5px 0;
+    }
+    .fx-day-pill {
+      padding: 3px 8px;
+      border-radius: 7px;
+      font-size: 10.5px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+    .fx-dialog-actions {
+      display: flex;
+      gap: 10px;
+    }
+    .fx-btn-cancel {
+      flex: 1;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .fx-btn-ok {
+      flex: 1.3;
+      padding: 12px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #0B3B36 0%, #0D6E5B 60%, #14967d 100%);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(13, 110, 91, 0.25);
+    }
 
-    #mr-login-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #0b1329 0%, #172554 100%); z-index: 99999; display: flex; align-items: center; justify-content: center; padding: 18px; }
-    .login-card { background: #ffffff; width: 100%; max-width: 360px; border-radius: 16px; padding: 22px; box-shadow: 0 20px 40px rgba(0,0,0,0.3); text-align: center; border: 1.5px solid #cbd5e1; }
-    .pin-input-field { letter-spacing: 12px; font-size: 22px; font-weight: 800; text-align: center; padding: 10px; border: 2px solid #94a3b8; border-radius: 8px; width: 100%; margin-bottom: 12px; outline: none; background: #f8fafc; }
-
-    .parsed-item-tag {
-      background: #f1f5f9;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      padding: 6px 8px;
-      font-size: 11.5px;
+    /* 3. REFINED EXECUTIVE DOCTOR CARD DESIGN (Clean Typography, Single-Line Badges & Non-Wrapping Footer) */
+    .doctor-item {
+      background: linear-gradient(180deg, #ffffff 0%, #fafdfc 100%);
+      border: 1.5px solid #cde7de;
+      border-left: 4.5px solid #0D6E5B;
+      border-radius: 20px;
+      padding: 15px 15px 13px;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 22px rgba(4, 25, 32, 0.22);
+      transition: transform 0.14s ease, box-shadow 0.15s ease;
+    }
+    .doctor-item.pending-card {
+      border-color: #d4e6e1;
+      border-left: 4.5px solid #0D6E5B;
+    }
+    .doctor-item.in-geofence {
+      border: 2px solid #f59e0b;
+      border-left: 5px solid #f59e0b;
+      background: #fffbeb;
+      animation: pulseBorder 1.5s infinite;
+    }
+    .doctor-item.visit-completed {
+      border-color: #a7f3d0;
+      border-left: 4.5px solid #10b981;
+      background: linear-gradient(180deg, #ffffff 0%, #f3fcf8 100%);
+    }
+    .doc-card-top {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      margin-bottom: 4px;
+      align-items: flex-start;
+      gap: 10px;
     }
-    .net-offline-alert {
-      background: #ef4444;
-      color: white;
+    .doc-avatar-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #e6f4f1, #ccebe3);
+      color: #095243;
+      font-size: 13.5px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid #b5dfd4;
+    }
+    .doctor-item.visit-completed .doc-avatar-badge {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      border-color: #059669;
+    }
+    .doc-card-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.3px;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+    .doc-card-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      margin-top: 4px;
+      line-height: 1.4;
+      display: block;
+    }
+    .doc-card-meta {
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .doc-time-pill {
       font-size: 10.5px;
       font-weight: 800;
       padding: 4px 10px;
-      text-align: center;
-      display: none;
+      border-radius: 99px;
+      background: #dcfce7;
+      color: #047857;
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid #a7f3d0;
     }
-
-    .conflict-action-box {
-      background: #fff5f5;
-      border: 1.5px solid #feb2b2;
-      border-radius: 10px;
-      padding: 10px;
-      margin-bottom: 10px;
+    .doc-time-pill.pending {
+      background: #f1f5f9;
+      color: #475569;
+      border-color: #e2e8f0;
     }
-    .conflict-action-btns {
+    .doc-badges-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .doc-pill-pob {
+      background: #ecfdf5;
+      color: #065f46;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 8px 10px;
+      border-radius: 11px;
       display: flex;
+      align-items: center;
+      justify-content: center;
       gap: 6px;
-      margin-top: 8px;
+      cursor: pointer;
+      border: 1.2px solid #a7f3d0;
+      min-width: 0;
+    }
+    .doc-pill-cash {
+      background: #fffbeb;
+      color: #b45309;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 8px 10px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      border: 1.2px solid #fde68a;
+      min-width: 0;
+    }
+    .doc-pill-verified {
+      grid-column: 1 / -1;
+      background: #dcfce7;
+      color: #047857;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .doc-pill-detailing {
+      grid-column: 1 / -1;
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .doc-card-footer {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #e8f0ed;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      font-size: 11px;
+    }
+    .doc-foot-left {
+      color: #334155;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: #f8fafc;
+      border: 1.2px solid #e2e8f0;
+      border-radius: 10px;
+      cursor: pointer;
+      padding: 7px 6px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .doc-foot-right {
+      color: #0284c7;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: #f0f9ff;
+      border: 1.2px solid #bae6fd;
+      border-radius: 10px;
+      cursor: pointer;
+      padding: 7px 6px;
+      min-width: 0;
+      overflow: hidden;
     }
 
+    /* 4. REDESIGNED PERFORMANCE TRACKER ENTRY CARDS (Clear, Scannable & Easy to Read at a Glance) */
+    .perf-entry-card {
+      background: #ffffff;
+      border: 1.5px solid #dcebe6;
+      border-left: 4px solid #0D6E5B;
+      border-radius: 15px;
+      padding: 11px 12px;
+      margin-bottom: 9px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+    }
+    .perf-entry-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .perf-entry-doc {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: -0.2px;
+    }
+    .perf-entry-date {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #64748b;
+      background: #f1f5f9;
+      padding: 2px 8px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+    .perf-entry-amounts {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-bottom: 7px;
+    }
+    .perf-amt-pob {
+      background: #dcfce7;
+      color: #065f46;
+      font-size: 11.5px;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 7px;
+    }
+    .perf-amt-cash {
+      background: #fef3c7;
+      color: #b45309;
+      font-size: 11.5px;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 7px;
+    }
+    .perf-amt-visit {
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 7px;
+    }
+    .perf-items-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding-top: 6px;
+      border-top: 1px dashed #e2e8f0;
+    }
+    .perf-item-chip {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: #334155;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    /* Form Controls, Modals & Drawers */
+    .text-input { width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 11px; font-size: 12.5px; font-weight: 600; color: var(--text); background: #ffffff; margin-bottom: 8px; outline: none; }
+    .text-input:focus { border-color: #0D6E5B; }
+    .btn-main { width: 100%; padding: 11px 12px; border: 1.5px solid transparent; border-radius: 12px; font-size: 12.5px; font-weight: 800; color: white; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-blue { background: #0D6E5B; border-color: #095243; }
+    .btn-green { background: #10b981; border-color: #047857; }
+    .custom-select-trigger { background: #f4faf8; border: 1.5px solid #8fd1c3; border-radius: 11px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; color: #0f172a; font-size: 12.5px; font-weight: 800; }
 
-    /* MODERN MEDICAL TEAL THEME — visual-only overrides; app logic is unchanged */
-    :root {
-      --primary: #0f9f8f;
-      --primary-dark: #087f73;
-      --emerald: #16a879;
-      --emerald-dark: #087f5b;
-      --navy: #073b3a;
-      --bg: #f2faf8;
-      --card: #ffffff;
-      --border-dark: #b7d8d1;
-      --text: #173b38;
+    .drawer-overlay { position: fixed; inset: 0; background: rgba(9, 43, 36, 0.62); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); z-index: 400; display: none; }
+    .side-drawer {
+      position: fixed;
+      top: 0;
+      left: -380px;
+      width: 88%;
+      max-width: 355px;
+      height: 100%;
+      background: linear-gradient(180deg, #f8fcfb 0%, #edf6f3 100%);
+      z-index: 500;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 0 0 85px;
+      box-shadow: 10px 0 35px rgba(6, 59, 48, 0.28);
+      transition: left 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      border-radius: 0 28px 28px 0;
+      border-right: 1.5px solid rgba(255, 255, 255, 0.9);
     }
-    body { background: #dceee9; }
-    .app-screen { background: #f3faf8; box-shadow: 0 12px 36px rgba(7, 59, 58, .16); }
-    .top-navbar {
-      background: linear-gradient(120deg, #073b3a 0%, #0b6258 58%, #118577 100%);
-      border-bottom: 0;
-      box-shadow: 0 4px 16px rgba(7, 59, 58, .18);
+    .side-drawer.drawer-open { left: 0; }
+    .drawer-hero-header {
+      background: linear-gradient(135deg, #095243 0%, #0D6E5B 65%, #14967d 100%);
+      padding: 18px 16px;
+      color: #ffffff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-radius: 0 26px 22px 0;
+      box-shadow: 0 6px 18px rgba(13, 110, 91, 0.2);
+      margin-bottom: 14px;
     }
-    .top-navbar svg { filter: drop-shadow(0 1px 2px rgba(0,0,0,.16)); }
-    .punch-btn { background: #315b57; border-radius: 10px; }
-    .punch-btn.punched-in { background: #16a879 !important; box-shadow: 0 0 0 3px rgba(22,168,121,.18); }
-    .nav-action-btn { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.24); border-radius: 10px; }
-    .session-info-bar { background: #e1f4ef; color: #087f73; border-bottom: 1px solid #c5e7dd; }
-    .dashboard-body { padding: 15px 13px 42px; }
-    .geofence-radar-badge {
-      background: #e8f7f2; border: 1px solid #a9dace; border-radius: 12px;
-      color: #087f73; box-shadow: 0 2px 8px rgba(8,127,115,.05);
+    .drawer-inner-body { padding: 0 13px; }
+
+    /* TOP-DOWN MODERN GLASSMORPHIC DROPDOWN SHEET */
+    .sheet-picker-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 43, 36, 0.58);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 10005;
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 12px 12px 24px;
     }
-    .active-belt-banner {
-      background: linear-gradient(135deg, #07534d 0%, #087f73 58%, #13a18d 100%);
-      border: 1px solid #72c9b7; border-radius: 16px;
-      box-shadow: 0 7px 18px rgba(8,127,115,.16);
+    .sheet-picker-modal {
+      background: linear-gradient(180deg, #ffffff 0%, #f5fbf9 100%);
+      width: 100%;
+      max-width: 420px;
+      max-height: 80vh;
+      border-radius: 28px;
+      display: flex;
+      flex-direction: column;
+      animation: slideDownSheet 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 22px 50px rgba(6, 59, 48, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.9);
+      overflow: hidden;
     }
-    .custom-select-trigger { border-color: #8bcfc0; border-radius: 10px; }
-    .doctor-item {
-      background: #fff; border: 1px solid #d3e8e2; border-radius: 14px;
-      padding: 13px 14px; margin-bottom: 11px;
-      box-shadow: 0 4px 13px rgba(19,75,67,.055);
+    @keyframes slideDownSheet {
+      from { transform: translateY(-28px) scale(0.97); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
     }
-    .doctor-item.pending-card { border-color: #9acfc2; border-left: 4px solid #0f9f8f; background: #fff; }
-    .doctor-item.in-geofence { border-color: #e5b65c; border-left: 4px solid #d99a26; background: #fffaf0; }
-    .doctor-item.visit-completed { border-color: #8bcdb4; border-left: 4px solid #16a879; background: #effaf5; }
-    .seq-badge { background: #0b756b; }
-    .doctor-name-text { color: #173b38; }
-    .btn-main { border-radius: 10px; box-shadow: 0 2px 6px rgba(8,127,115,.10); }
-    .btn-blue { background: #0f9f8f; border-color: #087f73; }
-    .btn-green { background: #16a879; border-color: #087f5b; }
-    .side-drawer { background: #f4fbf9; border-left: 2px solid #0b756b; }
-    .sheet-header { background: #edf8f5; }
-    .sheet-item-card { border-color: #d4e9e3; border-radius: 12px; }
-    .sheet-item-card:active, .sheet-item-card.selected { background: #e5f6f0; border-color: #0f9f8f; }
-    .popup-modal-content { border-color: #b7d8d1; border-radius: 17px; box-shadow: 0 14px 35px rgba(7,59,58,.15); }
-    #collections-dropdown-panel { background: #073b3a; border-bottom: 1px solid #2c8378; }
-    #mr-login-screen { background: radial-gradient(circle at top right, #168f80 0%, #0b6258 38%, #073b3a 100%); }
-    .login-card { border: 1px solid #c6e5dc; border-radius: 22px; box-shadow: 0 22px 55px rgba(0,0,0,.24); }
-    .pin-input-field { border-color: #a8d5ca; }
-    .text-input { border-color: #c3ddd6; border-radius: 9px; }
-    .text-input:focus, .pin-input-field:focus { border-color: #0f9f8f; box-shadow: 0 0 0 3px rgba(15,159,143,.12); }
-    .parsed-item-tag { background: #eff8f5; border-color: #d0e7df; }
-    .conflict-action-box { border-radius: 12px; }
-    button { transition: filter .16s ease, transform .16s ease; }
-    button:active { filter: brightness(.96); }
-    @media (max-width: 360px) {
-      .top-navbar { padding-left: 10px; padding-right: 10px; }
-      .punch-btn { min-width: 94px; padding-left: 9px; padding-right: 9px; }
-      .dashboard-body { padding-left: 10px; padding-right: 10px; }
+    .sheet-header {
+      padding: 18px 18px 14px;
+      border-bottom: 1px solid #e2efe9;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.85);
+    }
+    .sheet-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 17px;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: -0.4px;
+    }
+    .sheet-title-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0D6E5B, #14967d);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      box-shadow: 0 4px 10px rgba(13, 110, 91, 0.22);
+    }
+    .sheet-close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #eef6f3;
+      border: 1px solid #d5e6e0;
+      color: #0D6E5B;
+      font-size: 16px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .sheet-options-list {
+      padding: 12px 14px 16px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .sheet-item-card {
+      background: #ffffff;
+      border: 1.5px solid #e4efe9;
+      border-radius: 18px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.035);
+      transition: transform 0.14s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .sheet-item-card:active { transform: scale(0.98); }
+    .sheet-item-card.selected {
+      border-color: #0D6E5B;
+      background: linear-gradient(135deg, #ecfdf5 0%, #dff5ee 100%);
+      box-shadow: 0 6px 16px rgba(13, 110, 91, 0.12);
+    }
+    .sheet-item-icon-pill {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+      background: #eef6f3;
+      color: #0D6E5B;
+    }
+    .sheet-item-card.selected .sheet-item-icon-pill {
+      background: #0D6E5B;
+      color: #ffffff;
+    }
+    .sheet-drag-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 99px;
+      background: #cbd5e1;
+      margin: 0 auto 10px;
     }
 
+    .popup-modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(4px); z-index: 600; display: none; align-items: center; justify-content: center; padding: 14px; }
+    .popup-modal-content { background: white; border-radius: 22px; width: 100%; max-width: 420px; padding: 18px; border: 1.5px solid #bce3da; max-height: 90vh; overflow-y: auto; box-shadow: 0 18px 40px rgba(9, 82, 67, 0.22); }
+
+    /* Performance Tracker Modal Tabs & Cards */
+    .perf-tabs { display: flex; gap: 6px; background: #eef6f3; padding: 4px; border-radius: 12px; margin-bottom: 12px; }
+    .perf-tab-btn { flex: 1; border: none; background: transparent; padding: 8px; border-radius: 9px; font-size: 12px; font-weight: 800; color: #475569; cursor: pointer; }
+    .perf-tab-btn.active { background: #0D6E5B; color: #ffffff; box-shadow: 0 2px 6px rgba(13, 110, 91, 0.2); }
+    .perf-kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-bottom: 12px; }
+    .perf-kpi-box { background: #f8fbfa; border: 1px solid #dceae5; border-radius: 14px; padding: 11px 12px; }
+    .perf-kpi-lbl { font-size: 10px; font-weight: 800; color: #64748b; text-transform: uppercase; }
+    .perf-kpi-val { font-size: 19px; font-weight: 900; color: #0f172a; margin-top: 3px; }
+
+    #mr-login-screen { position: fixed; inset: 0; background: radial-gradient(circle at top right, #16a085 0%, #0D6E5B 45%, #063b30 100%); z-index: 99999; display: none; align-items: center; justify-content: center; padding: 18px; }
+    .login-card { background: #ffffff; width: 100%; max-width: 360px; border-radius: 26px; padding: 24px; box-shadow: 0 24px 55px rgba(0, 0, 0, 0.28); text-align: center; border: 1px solid #cde5df; }
+    .pin-input-field { letter-spacing: 12px; font-size: 22px; font-weight: 800; text-align: center; padding: 11px; border: 2px solid #94a3b8; border-radius: 12px; width: 100%; margin-bottom: 12px; outline: none; background: #f8fafc; }
+
+    .parsed-item-tag { background: #f1f8f6; border: 1px solid #cde5df; border-radius: 10px; padding: 7px 10px; font-size: 11.5px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+    .net-offline-alert { background: #ef4444; color: white; font-size: 10.5px; font-weight: 800; padding: 5px 10px; text-align: center; display: none; }
+
+    /* Route Desk Cards inside Side Drawer */
+    .route-create-card, .route-swap-card, .doctor-add-card { background: #ffffff; border: 1px solid #dbe5e8; border-radius: 16px; padding: 14px; margin: 0 0 12px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05); }
+    .route-card-heading, .route-swap-copy { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .route-heading-icon, .doctor-heading-icon, .route-swap-icon { width: 38px; height: 38px; flex: 0 0 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 17px; }
+    .route-heading-icon { background: #e0f2f1; color: #0D6E5B; }
+    .doctor-heading-icon { background: #e4f5eb; color: #18734b; }
+    .route-swap-icon { background: #e8efff; color: #315fa8; }
+    .route-card-title { font-size: 14px; font-weight: 900; color: #142b35; line-height: 1.25; }
+    .route-card-subtitle { font-size: 10.5px; color: #718096; margin-top: 3px; line-height: 1.35; }
+    .route-field-label { display: block; font-size: 11px; font-weight: 800; color: #475569; margin: 9px 0 5px; }
+    .route-input { margin: 0 0 3px !important; padding: 11px 12px !important; border: 1.4px solid #d5e0e5 !important; border-radius: 10px !important; font-size: 13px !important; background: #fbfdfe !important; min-height: 43px; }
+    .route-day-select { border: 1.4px solid #d5e0e5 !important; border-radius: 10px !important; padding: 12px !important; margin: 0 0 9px !important; min-height: 43px; font-size: 13px !important; background: #fbfdfe !important; }
+    .route-day-warning { display: flex; align-items: flex-start; gap: 8px; background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; border-radius: 10px; padding: 9px 10px; margin: 8px 0; font-size: 10.5px; line-height: 1.45; }
+    .route-create-button { background: #0D6E5B !important; border: 1px solid #095243 !important; border-radius: 10px !important; padding: 12px !important; font-size: 13px !important; margin-top: 9px; }
+    .route-create-button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .route-swap-card { background: linear-gradient(135deg, #f8fbff, #f1f6ff); border-color: #d8e5fa; }
+    .route-swap-button { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 13px; border: 1px solid #cbdcf7; border-radius: 10px; background: #e8f0ff; color: #285b9b; font-size: 12px; font-weight: 900; cursor: pointer; }
+    .doctor-add-card { background: linear-gradient(145deg, #fbfffc, #f3fbf6); border-color: #d6eadc; }
+    .doctor-fields-row { display: flex; gap: 8px; }
+    .doctor-field-half { flex: 1; min-width: 0; }
+    .route-optional { font-weight: 600; color: #94a3b8; }
+    .doctor-action-row { display: flex; gap: 8px; margin-top: 11px; }
+    .doctor-gps-button, .doctor-save-button { flex: 1; min-width: 0; min-height: 43px; border-radius: 10px; font-size: 12px; font-weight: 900; display: flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; }
+    .doctor-gps-button { background: #e7f5ff; color: #17628a; border: 1px solid #b9dff2; }
+    .doctor-save-button { background: #0D6E5B; color: white; border: 1px solid #095243; }
+    .doctor-gps-status { font-size: 10.5px; font-weight: 800; color: #64748b; text-align: center; margin-top: 9px; }
+
+    /* DCR Report Modal */
+    .dcr-overlay { display: none; position: fixed; inset: 0; z-index: 12000; background: rgba(7, 35, 33, 0.72); padding: 12px; align-items: center; justify-content: center; }
+    .dcr-dialog { width: 100%; max-width: 440px; max-height: 92vh; overflow: auto; background: #f8fffc; border-radius: 20px; padding: 16px; box-shadow: 0 18px 55px rgba(0, 0, 0, 0.28); }
+    .dcr-report-head { text-align: center; border-bottom: 1px solid #cde6dd; padding-bottom: 12px; margin-bottom: 12px; }
+    .dcr-stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+    .dcr-stat { background: #eaf7f2; border: 1px solid #d0e9df; border-radius: 12px; padding: 9px; }
+    .dcr-stat b { display: block; font-size: 18px; color: #0D6E5B; }
+    .dcr-table { width: 100%; border-collapse: collapse; font-size: 10.5px; margin-top: 8px; }
+    .dcr-table th, .dcr-table td { border: 1px solid #d6e7e1; padding: 6px; text-align: left; vertical-align: top; }
+    .dcr-table th { background: #e6f4ef; color: #07534d; }
+    .dcr-actions { display: flex; gap: 8px; margin-top: 14px; }
+    .dcr-actions button { flex: 1; }
+    @media print {
+      body { background: #fff !important; display: block !important; }
+      body * { visibility: hidden !important; }
+      #dcr-report-content, #dcr-report-content * { visibility: visible !important; }
+      #dcr-report-content { position: absolute !important; left: 0 !important; top: 0 !important; width: 100% !important; max-width: none !important; background: #fff !important; padding: 0 !important; }
+      .dcr-overlay { display: block !important; position: absolute !important; inset: 0 !important; padding: 0 !important; background: #fff !important; }
+      .dcr-dialog { max-height: none !important; overflow: visible !important; box-shadow: none !important; border-radius: 0 !important; }
+      .dcr-actions, .dcr-close { display: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -304,257 +968,562 @@
     <i class="fa-solid fa-triangle-exclamation"></i> Offline / Signal Lost: Logs stored locally, owner will be alerted upon reconnection!
   </div>
 
+  <!-- LOGIN SCREEN -->
   <div id="mr-login-screen">
     <div class="login-card">
-      <div style="display:flex; justify-content:center; align-items:center; margin-bottom:10px;">
-        <svg width="56" height="56" viewBox="0 0 100 100" fill="none">
-          <rect width="100" height="100" rx="18" fill="#0b1329"/>
-          <path d="M22 68V32C22 28 26 24 35 24C44 24 48 29 48 35C48 42 43 45 37 45H22" stroke="#00b4d8" stroke-width="6" stroke-linecap="round"/>
-          <path d="M22 45H38" stroke="#00b4d8" stroke-width="6"/>
-          <path d="M42 42L66 76" stroke="#2dd4bf" stroke-width="6" stroke-linecap="round"/>
-          <path d="M66 42L42 76" stroke="#2dd4bf" stroke-width="6" stroke-linecap="round"/>
-          <circle cx="78" cy="68" r="4.5" fill="#38bdf8"/>
-        </svg>
+      <div style="display:flex; justify-content:center; align-items:center; margin-bottom:12px;">
+        <div style="width:60px; height:60px; border-radius:18px; background:linear-gradient(135deg,#0D6E5B,#095243); display:flex; align-items:center; justify-content:center; box-shadow:0 8px 20px rgba(13,110,91,0.3);">
+          <svg width="34" height="34" viewBox="0 0 100 100" fill="none">
+            <path d="M22 68V32C22 28 26 24 35 24C44 24 48 29 48 35C48 42 43 45 37 45H22" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+            <path d="M22 45H38" stroke="#ffffff" stroke-width="8"/>
+            <path d="M42 42L66 76" stroke="#6ee7b7" stroke-width="8" stroke-linecap="round"/>
+            <path d="M66 42L42 76" stroke="#6ee7b7" stroke-width="8" stroke-linecap="round"/>
+            <circle cx="78" cy="68" r="5" fill="#fbbf24"/>
+          </svg>
+        </div>
       </div>
-      <h2 style="font-size: 20px; font-weight: 900; color: #0b1329; letter-spacing: -0.5px;">Field Rx</h2>
-      <p style="font-size: 11.5px; color: #64748b; margin-bottom: 14px;">Representative Field Desk</p>
+      <h2 style="font-size: 22px; font-weight: 900; color: #0f172a; letter-spacing: -0.5px;">FieldRx</h2>
+      <p style="font-size: 12px; color: #64748b; margin-bottom: 16px;">Representative Field Desk</p>
 
-      <div style="text-align: left; margin-bottom: 4px; font-size: 10.5px; font-weight: 700; color: #475569;">SELECT STAFF NAME</div>
-      <div id="login-staff-trigger" class="custom-select-trigger" onclick="openStaffPicker()" style="margin-bottom:10px; border-color:#94a3b8;">
-        <span id="login-staff-label">Select Staff Member</span>
-        <i class="fa-solid fa-chevron-down" style="font-size:10px; color:#64748b;"></i>
-      </div>
-      <input type="hidden" id="login-staff-select">
+      <div style="text-align: left; margin-bottom: 4px; font-size: 10.5px; font-weight: 800; color: #475569;">MR LOGIN ID / MOBILE NUMBER</div>
+      <input type="text" id="login-id-input" class="text-input" placeholder="Enter Mobile No. or Login ID" style="padding: 12px; font-size: 13.5px; margin-bottom: 12px; border: 2px solid #cbd5e1;">
 
-      <div style="text-align: left; margin-bottom: 4px; font-size: 10.5px; font-weight: 700; color: #475569;">ENTER 4-DIGIT PIN</div>
-      <input type="password" id="login-pin-input" class="pin-input-field" maxlength="4" placeholder="••••" inputmode="numeric">
+      <div style="text-align: left; margin-bottom: 4px; font-size: 10.5px; font-weight: 800; color: #475569;">PASSWORD / PIN</div>
+      <input type="password" id="login-pin-input" class="text-input" placeholder="Enter Password or PIN" style="padding: 12px; font-size: 14px; letter-spacing: 3px; text-align: center; font-weight: 800; margin-bottom: 12px; border: 2px solid #cbd5e1;">
 
       <div id="login-error-msg" style="font-size: 11px; font-weight: 700; color: #ef4444; margin-bottom: 10px; display: none;">
         Incorrect PIN! Please try again.
       </div>
 
-      <button class="btn-main btn-blue" onclick="verifyAndLoginMR()" style="font-size: 13px; padding: 11px;">
-        <i class="fa-solid fa-right-to-bracket"></i> Login to Field Rx
+      <button class="btn-main btn-blue" onclick="verifyAndLoginMR()" style="font-size: 13.5px; padding: 12px;">
+        <i class="fa-solid fa-right-to-bracket"></i> Login to FieldRx
       </button>
 
-      <div style="margin-top: 10px; font-size: 10.5px; color: #94a3b8;">(Default PIN: 1234)</div>
+
     </div>
   </div>
 
+  <!-- MAIN APP SCREEN -->
   <div class="app-screen">
-    <nav class="top-navbar">
-      <div style="display:flex; align-items:center; gap:10px;">
-        <svg width="30" height="30" viewBox="0 0 100 100" fill="none">
-          <path d="M24 72V28C24 24 28 20 38 20C48 20 52 25 52 32C52 40 46 44 38 44H24" stroke="#00b4d8" stroke-width="8" stroke-linecap="round"/>
-          <path d="M44 42L72 78" stroke="#2dd4bf" stroke-width="8" stroke-linecap="round"/>
-          <path d="M72 42L44 78" stroke="#2dd4bf" stroke-width="8" stroke-linecap="round"/>
-        </svg>
-        <div>
-          <span style="color:#ffffff; font-size:15px; font-weight:900; letter-spacing:0.3px; display:block; line-height:1.1;">Field Rx</span>
-          <div id="active-mr-display" style="font-size:11px; color:#38bdf8; font-weight:700; margin-top:1px;">Staff</div>
+    <!-- Minimal Header (Left Menu Button + Brand + Session Timer) -->
+    <div class="top-bar">
+      <div style="display:flex; align-items:center; gap:9px;">
+        <button class="top-mini-btn" onclick="openSideDrawer()" title="Field Route Desk" style="background:linear-gradient(135deg,#0D6E5B,#095243); color:#ffffff; border:none; box-shadow:0 3px 10px rgba(13,110,91,0.22);">
+          <i class="fa-solid fa-bars-staggered"></i>
+        </button>
+        <div class="brand-pill">
+          <span>FieldRx</span>
         </div>
       </div>
-      
-      <div style="display:flex; align-items:center; gap:6px;">
-        <button class="nav-action-btn" onclick="toggleCollectionsDropdown()" title="Collections Summary">
-          <i class="fa-solid fa-wallet" style="color:#fbbf24;"></i> <i class="fa-solid fa-chevron-down" style="font-size:8px;"></i>
-        </button>
-        <button id="btn-punch" class="punch-btn" onclick="toggleStaffPunch()">
-          <i class="fa-solid fa-fingerprint"></i> <span id="txt-punch">Punch In</span>
-        </button>
-        <button onclick="openSideDrawer()" title="Route Setup" style="background:#0284c7; border:1px solid #38bdf8; color:white; width:33px; height:31px; border-radius:7px; cursor:pointer; font-size:13.5px; display:inline-flex; align-items:center; justify-content:center;">
-          <i class="fa-solid fa-bars"></i>
-        </button>
-      </div>
-    </nav>
 
-    <div id="collections-dropdown-panel">
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-        <div style="background: #1e293b; border: 1.5px solid #f59e0b; border-radius: 7px; padding: 8px;">
-          <div style="font-size: 9px; font-weight: 800; color: #fbbf24; text-transform: uppercase;">Today's Cash</div>
-          <div style="font-size: 15px; font-weight: 800; color: #ffffff; margin-top: 2px;" id="mr-cash-today">₹0</div>
-        </div>
-        <div style="background: #1e293b; border: 1.5px solid #10b981; border-radius: 7px; padding: 8px;">
-          <div style="font-size: 9px; font-weight: 800; color: #34d399; text-transform: uppercase;">Month Cash</div>
-          <div style="font-size: 15px; font-weight: 800; color: #ffffff; margin-top: 2px;" id="mr-cash-month">₹0</div>
-        </div>
+      <div style="display:flex; align-items:center; gap:7px;">
+        <span id="lbl-session-timer" style="font-size:11px; font-weight:800; color:#0D6E5B; background:#ffffff; padding:5px 10px; border-radius:99px; border:1px solid #d5e6e0; box-shadow:0 2px 6px rgba(15,23,42,0.04);">00m 00s</span>
       </div>
     </div>
 
-    <div class="session-info-bar">
-      <span>Status: <b id="lbl-punch-status">Punched Out</b></span>
-      <span>Session: <b id="lbl-session-timer">00m 00s</b></span>
-    </div>
-
-    <div class="dashboard-body">
-      <!-- Radar badge with manual refresh button added -->
-      <div class="geofence-radar-badge" id="geofence-radar-box">
-        <span><i class="fa-solid fa-bullseye"></i> Radar: <b id="lbl-radar-status">Idle (Punch In to Scan)</b></span>
-        <div style="display:flex; align-items:center; gap:6px;">
-          <span id="lbl-radar-timer" style="font-weight:800; color:#d97706;"></span>
-          <button onclick="forceRefreshRadarGPS()" title="Force Refresh GPS" style="background:#0284c7; border:none; color:white; border-radius:4px; padding:3px 8px; cursor:pointer; font-size:10px;">
-            <i class="fa-solid fa-rotate"></i> Refresh
-          </button>
+    <div class="main-container">
+      <!-- 1. SLIM FULL-WIDTH EMERALD BANNER WITH DAILY MOTIVATIONAL SLOGAN -->
+      <section class="slim-hero-banner">
+        <div class="banner-left">
+          <div class="banner-welcome">Welcome, <span id="home-mr-name">MR</span></div>
+          <div class="banner-date" id="home-date-label">Today</div>
         </div>
-      </div>
+        <div class="banner-right">
+          <div class="banner-quote" id="daily-motivational-quote">Every call builds trust. Make today count.</div>
+        </div>
+      </section>
 
-      <div class="active-belt-banner">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-          <div style="font-size:10.5px; font-weight:900; color:#38bdf8; text-transform:uppercase; letter-spacing:0.5px;">
-            <i class="fa-solid fa-location-crosshairs"></i> CURRENT ACTIVE BELT
+      <!-- 2. 6 LARGE DUOTONE GLASSMORPHIC ICON TILES (3x2 GRID) -->
+      <section class="icon-grid-6">
+        <!-- Tile 1: Punch In / Out -->
+        <button id="tile-punch" class="tile-card bg-mint-soft" onclick="toggleStaffPunch()">
+          <span class="tile-sub-pill"></span>
+          <div class="tile-svg-wrap">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#0D6E5B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12C2 6.5 6.5 2 12 2a10 10 0 0 1 8 4"/>
+              <path d="M5 19.5C5.5 18 6 15 6 12c0-.7.12-1.37.34-2"/>
+              <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/>
+              <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/>
+              <path d="M8.65 22c.21-.66.45-1.32.57-2"/>
+              <path d="M14 13.12c0 2.38 0 6.38-1 8.88"/>
+              <path d="M2 16h.01"/>
+              <path d="M21.8 16c.2-2 .131-5.354 0-6"/>
+              <path d="M9 6.8a6 6 0 0 1 9 5.2c0 .47 0 1.17-.02 2"/>
+            </svg>
           </div>
-          <span id="cnt-belt-docs" style="font-size:10.5px; font-weight:800; background:#0284c7; color:white; padding:1.5px 7px; border-radius:5px; border:1px solid #38bdf8;">
-            0 Calls
+          <span class="tile-label" id="txt-punch">Punch In</span>
+        </button>
+
+        <!-- Tile 2: Select Route -->
+        <button id="tile-select-route" class="tile-card bg-teal-peach" onclick="openBeltPicker()">
+          <span class="tile-sub-pill"></span>
+          <div class="tile-svg-wrap">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="none">
+              <path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3V6z" fill="#2aa198" fill-opacity="0.22" stroke="#0f766e" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M9 3v15M15 6v15" stroke="#0f766e" stroke-width="1.6"/>
+              <path d="M16 4.5a3.5 3.5 0 0 1 3.5 3.5c0 2.6-3.5 6-3.5 6s-3.5-3.4-3.5-6A3.5 3.5 0 0 1 16 4.5z" fill="#d97706"/>
+              <circle cx="16" cy="8" r="1.2" fill="#ffffff"/>
+            </svg>
+          </div>
+          <span class="tile-label">Select Day Route</span>
+        </button>
+
+        <!-- Tile 3: My Routes -->
+        <button class="tile-card bg-amber-soft" onclick="openMyRoutes()">
+          <div class="tile-svg-wrap">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="none">
+              <path d="M6 20L9 4h6l3 16H6z" fill="#d97706"/>
+              <path d="M12 6v2.5M12 11v2.5M12 16v2.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="tile-label">My Routes</span>
+        </button>
+
+        <!-- Tile 4: Add Doctor -->
+        <button class="tile-card bg-aqua-soft" onclick="openAddDoctorModal()">
+          <div class="tile-svg-wrap">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="none">
+              <circle cx="10" cy="7" r="4" fill="#0f766e"/>
+              <path d="M3 20c0-3.8 3.1-6.5 7-6.5s7 2.7 7 6.5" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M19 8v6M16 11h6" stroke="#d97706" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="tile-label">Add Doctor</span>
+        </button>
+
+        <!-- Tile 5: Cash / POB Entry (Combined Single Icon) -->
+        <button class="tile-card bg-gold-soft" onclick="openHomeEntry('both')">
+          <div class="tile-svg-wrap">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
+              <rect x="2" y="5" width="16" height="13" rx="3" fill="#d97706"/>
+              <path d="M13 9.5h5v4h-5a2 2 0 0 1 0-4z" fill="#b45309"/>
+              <text x="5.5" y="14.5" fill="#ffffff" font-size="9.5" font-weight="900">₹</text>
+              <rect x="13" y="12" width="9" height="8" rx="2" fill="#0D6E5B" stroke="#ffffff" stroke-width="1.2"/>
+              <path d="M17.5 14v4M15.5 16h4" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="tile-label">Cash / POB</span>
+        </button>
+
+        <!-- Tile 6: Create DCR -->
+        <button class="tile-card bg-purple-soft" id="btn-create-dcr" onclick="createDailyDCR()">
+          <div class="tile-svg-wrap">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="none">
+              <path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#6d28d9"/>
+              <path d="M14 2v5h5" fill="#a78bfa"/>
+              <path d="M7.5 11.5l1.5 1.5 2.5-2.5M7.5 16.5l1.5 1.5 2.5-2.5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M13 12h3.5M13 17h3.5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="tile-label">Create DCR</span>
+        </button>
+      </section>
+
+      <!-- 3. TARGET & PERFORMANCE ROW (2 Clean Side-by-Side Cards, Zero Overlap) -->
+      <section style="display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:11px; margin-bottom:14px;">
+        <!-- Target Card (Dark Emerald Glass matching Photo 1) -->
+        <div class="perf-full-card" onclick="openTargetModal()" style="margin-bottom:0; padding:13px 12px; background: linear-gradient(135deg, rgba(16, 62, 62, 0.92) 0%, rgba(11, 46, 48, 0.95) 100%); border-color: rgba(110, 231, 183, 0.3);">
+          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+            <div style="width:38px; height:38px; border-radius:12px; background:rgba(255,255,255,0.12); display:flex; align-items:center; justify-content:center; box-shadow:0 3px 8px rgba(0,0,0,0.2); flex-shrink:0;">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="9" stroke="#6ee7b7" stroke-width="2.2"/>
+                <circle cx="12" cy="12" r="5" stroke="#34d399" stroke-width="2.2"/>
+                <circle cx="12" cy="12" r="2" fill="#fbbf24"/>
+              </svg>
+            </div>
+            <div style="min-width:0;">
+              <div class="perf-title" style="font-size:13.5px; color:#ffffff;">Target</div>
+              <div class="perf-sub" style="font-size:10px; color:#a7f3d0;">Goal & Report</div>
+            </div>
+          </div>
+          <i class="fa-solid fa-chevron-right" style="color:#a7f3d0; font-size:12px;"></i>
+        </div>
+
+        <!-- Performance Card -->
+        <div class="perf-full-card" onclick="openPerformanceModal()" style="margin-bottom:0; padding:13px 12px;">
+          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+            <div style="width:38px; height:38px; border-radius:12px; background:#ffffff; display:flex; align-items:center; justify-content:center; box-shadow:0 3px 8px rgba(15,23,42,0.06); flex-shrink:0;">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="14" width="3.5" height="7" rx="1" fill="#ef4444"/>
+                <rect x="8.2" y="11" width="3.5" height="10" rx="1" fill="#f59e0b"/>
+                <rect x="13.4" y="8" width="3.5" height="13" rx="1" fill="#10b981"/>
+                <rect x="18.6" y="5" width="3.5" height="16" rx="1" fill="#0284c7"/>
+              </svg>
+            </div>
+            <div style="min-width:0;">
+              <div class="perf-title" style="font-size:13.5px;">Performance</div>
+              <div class="perf-sub" style="font-size:10px;">Sales & Cash</div>
+            </div>
+          </div>
+          <i class="fa-solid fa-chevron-right" style="color:#0f172a; font-size:12px;"></i>
+        </div>
+      </section>
+
+      <!-- Hidden input storing selected route ID (starts empty so doctors stay hidden until route selected) -->
+      <input type="hidden" id="active-belt-dropdown" value="">
+
+      <!-- 4. TODAY'S ACTIVITY SUMMARY CARD -->
+      <section class="activity-card" id="todays-activity-card">
+        <div class="activity-heading">Today's Activity</div>
+        
+        <div class="activity-row">
+          <span class="activity-key">Duty Status</span>
+          <span class="activity-val">
+            <span class="status-dot" id="activity-duty-dot"></span>
+            <span id="lbl-punch-status">Punched Out</span>
           </span>
         </div>
-        
-        <div id="active-belt-trigger" class="custom-select-trigger" onclick="openBeltPicker()">
-          <span id="active-belt-label" style="font-size:12.5px; font-weight:800; color:#0f172a;">Select Belt</span>
-          <i class="fa-solid fa-chevron-down" style="font-size:10px; color:#0284c7;"></i>
-        </div>
-        <input type="hidden" id="active-belt-dropdown">
-      </div>
 
-      <div id="belt-doctors-list"></div>
+        <div class="activity-row">
+          <span class="activity-key">Selected Route</span>
+          <span class="activity-val" id="active-belt-label">-</span>
+        </div>
+
+        <div class="activity-row">
+          <span class="activity-key">Today's Visits</span>
+          <span class="activity-val" id="home-call-count">0</span>
+        </div>
+
+        <div class="activity-footer-prompt" id="activity-prompt-text">
+          Tap Select Day Route to load doctors
+        </div>
+      </section>
+
+      <!-- 5. DOCTOR LIST SECTION (Appears ONLY AFTER MR selects a Route) -->
+      <section id="route-doctors-section">
+        <div class="radar-strip" id="geofence-radar-box">
+          <span style="display:flex; align-items:center; gap:6px; min-width:0;">
+            <i class="fa-solid fa-bullseye"></i>
+            <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Radar: <b id="lbl-radar-status">Idle (Punch In to Scan)</b></span>
+          </span>
+          <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+            <span id="lbl-radar-timer" style="font-weight:800; color:#d97706;"></span>
+            <button onclick="forceRefreshRadarGPS()" title="Refresh GPS" style="background:#0D6E5B; border:none; color:white; border-radius:6px; padding:3px 7px; cursor:pointer; font-size:10px;">
+              <i class="fa-solid fa-rotate"></i>
+            </button>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin:6px 2px 10px;">
+          <span style="font-size:14.5px; font-weight:900; color:#ecfdf5;">Route Doctors</span>
+          <span id="cnt-belt-docs" style="font-size:11px; font-weight:800; background:#d1fae5; color:#065f46; padding:3px 9px; border-radius:99px;">0 Calls</span>
+        </div>
+
+        <div id="belt-doctors-list"></div>
+      </section>
     </div>
 
+    <!-- SIDE DRAWER (Create Route, Swap Routes, Add Doctor, Logout) -->
     <div id="drawer-backdrop" class="drawer-overlay" onclick="closeSideDrawer()"></div>
 
     <div id="side-drawer-panel" class="side-drawer">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; padding-bottom:8px; border-bottom:1.5px solid #cbd5e1;">
-        <div style="font-size:13.5px; font-weight:900; color:#0b1329; display:flex; align-items:center; gap:6px;">
-          <i class="fa-solid fa-sliders" style="color:#0284c7;"></i> Field Route Desk
+      <div class="drawer-hero-header">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div style="width:36px; height:36px; border-radius:11px; background:rgba(255,255,255,0.16); display:flex; align-items:center; justify-content:center; font-size:15px;">
+            <i class="fa-solid fa-route"></i>
+          </div>
+          <div>
+            <div style="font-size:15px; font-weight:900; letter-spacing:-0.2px;">Field Route Desk</div>
+            <div style="font-size:10.5px; color:#d1fae5; font-weight:600;">Manage Routes, Swap & Doctors</div>
+          </div>
         </div>
-        <button onclick="closeSideDrawer()" style="background:#fee2e2; border:none; width:26px; height:26px; border-radius:50%; color:red; font-weight:900; cursor:pointer;">&times;</button>
+        <button onclick="closeSideDrawer()" style="background:rgba(255,255,255,0.18); border:none; width:30px; height:30px; border-radius:50%; color:#ffffff; font-size:16px; font-weight:900; cursor:pointer;">&times;</button>
       </div>
+      <div class="drawer-inner-body">
 
-      <div style="background:linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border:2px solid #eab308; border-radius:10px; padding:10px; margin-bottom:12px;">
-        <div style="font-size:12px; font-weight:900; color:#854d0e; margin-bottom:7px; text-transform:uppercase;">
-          <i class="fa-solid fa-route"></i> Create Route / Belt
+      <!-- Stylish Modern Create Route Card -->
+      <section style="background: linear-gradient(160deg, #ffffff 0%, #f0faf7 100%); border: 1.5px solid #c7e6dc; border-radius: 22px; padding: 16px; margin-bottom: 14px; box-shadow: 0 8px 22px rgba(13, 110, 91, 0.08);">
+        <div style="display:flex; align-items:center; gap:11px; margin-bottom:14px;">
+          <div style="width:42px; height:42px; border-radius:14px; background:linear-gradient(135deg, #0D6E5B, #14967d); color:#ffffff; display:flex; align-items:center; justify-content:center; font-size:17px; box-shadow:0 4px 12px rgba(13,110,91,0.25); flex-shrink:0;">
+            <i class="fa-solid fa-map-location-dot"></i>
+          </div>
+          <div>
+            <div style="font-size:15.5px; font-weight:900; color:#0f172a; letter-spacing:-0.3px;">Create New Route</div>
+            <div style="font-size:11px; font-weight:600; color:#64748b;">Assign area and day in your 12-Day Tour Plan</div>
+          </div>
         </div>
-        
-        <input type="text" id="new-belt-name" class="text-input" placeholder="Belt Name (e.g. Sanjay Place Route)" style="border-color:#d97706;">
-        
-        <label style="font-size:10px; font-weight:800; color:#92400e; display:block; margin-bottom:3px;">SELECT DAY (12-DAY CYCLE):</label>
-        
-        <div id="new-belt-day-trigger" class="custom-select-trigger" onclick="openDayPicker()" style="border-color:#d97706; margin-bottom:7px; padding:8px 10px;">
-          <span id="new-belt-day-label" style="font-size:12px; font-weight:800; color:#0f172a;">1. Monday</span>
-          <i class="fa-solid fa-chevron-down" style="font-size:9.5px; color:#d97706;"></i>
+
+        <label style="display:block; font-size:10.5px; font-weight:800; color:#0D6E5B; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:5px;" for="new-belt-name">1. Tour Day (12-Day Cycle)</label>
+        <div id="new-belt-day-trigger" onclick="openDayPicker()" style="background:#ffffff; border:1.5px solid #9ad3c3; border-radius:13px; padding:11px 13px; margin-bottom:11px; display:flex; justify-content:space-between; align-items:center; cursor:pointer; box-shadow:0 2px 6px rgba(13,110,91,0.05);">
+          <span id="new-belt-day-label" style="font-size:13px; font-weight:900; color:#095243; letter-spacing:0.3px;">1. MONDAY</span>
+          <span style="width:24px; height:24px; border-radius:8px; background:#e6f4f1; color:#0D6E5B; display:inline-flex; align-items:center; justify-content:center; font-size:11px;">
+            <i class="fa-solid fa-chevron-down"></i>
+          </span>
         </div>
         <input type="hidden" id="new-belt-day" value="Monday">
 
-        <div id="day-engagement-status" class="conflict-action-box" style="display:none;">
-          <div style="font-size:11px; font-weight:800; color:#c53030; display:flex; align-items:center; gap:5px;">
-            <i class="fa-solid fa-triangle-exclamation"></i> Day Assigned: <b id="engaged-belt-name"></b>
-          </div>
-          <div class="conflict-action-btns">
-            <button type="button" onclick="openFreeDaysShiftPicker()" style="flex:1; background:#22543d; color:white; border:none; padding:6px; border-radius:6px; font-size:10.5px; font-weight:800; cursor:pointer;">
-              <i class="fa-solid fa-calendar-days"></i> Shift Free Day
-            </button>
-            <button type="button" onclick="openRouteSwapPicker()" style="flex:1; background:#2b6cb0; color:white; border:none; padding:6px; border-radius:6px; font-size:10.5px; font-weight:800; cursor:pointer;">
-              <i class="fa-solid fa-repeat"></i> Swap Route
-            </button>
-          </div>
+        <label style="display:block; font-size:10.5px; font-weight:800; color:#0D6E5B; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:5px;" for="new-belt-name">2. Area / Route Name</label>
+        <input type="text" id="new-belt-name" class="text-input" placeholder="e.g. Sanjay Place / MG Road" style="padding:11px 13px; border:1.5px solid #cbd5e1; border-radius:13px; font-size:13px; background:#ffffff; margin-bottom:10px;">
+
+        <div id="day-engagement-status" style="display:none; background:#fffbeb; border:1.5px solid #fcd34d; color:#92400e; border-radius:12px; padding:9px 11px; margin-bottom:10px; font-size:11px; font-weight:600; line-height:1.4;">
+          <i class="fa-solid fa-triangle-exclamation" style="color:#d97706;"></i> This day is already assigned to <b id="engaged-belt-name"></b>. Pick another day or use Swap Route Days below.
         </div>
 
-        <button class="btn-main" id="btn-save-belt" onclick="createNewBelt()" style="background:#b45309; border-color:#92400e; padding:8px;">
-          <i class="fa-solid fa-plus"></i> Save New Belt
+        <button class="btn-main" id="btn-save-belt" onclick="createNewBelt()" style="background:linear-gradient(135deg, #095243 0%, #0D6E5B 60%, #14967d 100%); border:none; border-radius:14px; padding:13px; font-size:13.5px; font-weight:900; box-shadow:0 6px 16px rgba(13,110,91,0.28);">
+          <i class="fa-solid fa-circle-plus"></i> Save Route to Plan
         </button>
-      </div>
+      </section>
 
-      <div style="background:linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); border:2px solid #1b4d3e; border-radius:10px; padding:10px; margin-bottom:12px;">
-        <div style="font-size:12px; font-weight:900; color:#14532d; margin-bottom:7px; text-transform:uppercase;">
-          <i class="fa-solid fa-user-doctor"></i> Add Doctor to Route
+      <!-- Stylish Swap Routes Card -->
+      <section style="background: linear-gradient(160deg, #ffffff 0%, #eef5ff 100%); border: 1.5px solid #cfe0fc; border-radius: 22px; padding: 15px; margin-bottom: 14px; box-shadow: 0 6px 18px rgba(37, 99, 235, 0.06);">
+        <div style="display:flex; align-items:center; gap:11px; margin-bottom:12px;">
+          <div style="width:40px; height:40px; border-radius:13px; background:linear-gradient(135deg, #2563eb, #3b82f6); color:#ffffff; display:flex; align-items:center; justify-content:center; font-size:16px; box-shadow:0 4px 10px rgba(37,99,235,0.22); flex-shrink:0;">
+            <i class="fa-solid fa-arrow-right-arrow-left"></i>
+          </div>
+          <div>
+            <div style="font-size:15px; font-weight:900; color:#0f172a;">Swap Route Days</div>
+            <div style="font-size:11px; font-weight:600; color:#64748b;">Exchange tour days between two routes</div>
+          </div>
         </div>
-
-        <input type="text" id="doc-name" class="text-input" placeholder="Doctor / Clinic Name" style="border-color:#2e8b57;">
-        <div style="display:flex; gap:6px;">
-          <input type="text" id="doc-area" class="text-input" placeholder="Market / Area" style="border-color:#2e8b57;">
-          <input type="tel" id="doc-mobile" class="text-input" placeholder="Mobile" style="border-color:#2e8b57;">
-        </div>
-        <input type="text" id="doc-landmark" class="text-input" placeholder="Landmark (Optional)" style="border-color:#2e8b57;">
-        
-        <div style="display:flex; gap:6px; margin-bottom:6px;">
-          <button type="button" class="btn-main btn-blue" onclick="captureDoctorGPS()" style="flex:1; padding:6px 8px; font-size:11px;">
-            <i class="fa-solid fa-crosshairs"></i> GPS
-          </button>
-          <button class="btn-main" onclick="saveDoctorToBelt()" style="flex:1; padding:6px 8px; font-size:11px; background:#1b4d3e; border-color:#0f2b23;">
-            <i class="fa-solid fa-check"></i> Register
-          </button>
-        </div>
-
-        <div id="gps-status-indicator" style="font-size:10px; font-weight:700; color:#166534; text-align:center;">
-          GPS Status: Not locked
-        </div>
-      </div>
+        <button type="button" onclick="openSimpleRouteSwap()" data-route-swap-action="true" style="width:100%; display:flex; align-items:center; justify-content:space-between; padding:11px 14px; border:1.5px solid #bfdbfe; border-radius:13px; background:#ffffff; color:#1d4ed8; font-size:12.5px; font-weight:800; cursor:pointer; box-shadow:0 2px 6px rgba(37,99,235,0.06);">
+          <span>Choose Two Routes</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </section>
 
       <div style="padding:6px 0;">
-        <button onclick="logoutMR()" class="btn-main" style="background:#334155; border-color:#1e293b; font-size:11.5px; padding:8px;">
-          <i class="fa-solid fa-power-off"></i> Logout MR Session
+        <button onclick="logoutMR()" class="btn-main" style="background:#334155; border-color:#1e293b; font-size:12px; padding:11px; border-radius:14px;">
+          <i class="fa-solid fa-power-off"></i> Logout / Switch MR
+        </button>
+      </div>
+      </div>
+    </div>
+
+    <!-- MODERN TOP-DOWN MENU PICKER -->
+    <div id="sheet-picker-container" class="sheet-picker-overlay" onclick="closeSheetPicker(event)">
+      <div class="sheet-picker-modal" onclick="event.stopPropagation()">
+        <div class="sheet-header">
+          <div class="sheet-title-wrap">
+            <span class="sheet-title-badge"><i class="fa-solid fa-layer-group"></i></span>
+            <span id="sheet-modal-title">Select Option</span>
+          </div>
+          <button class="sheet-close-btn" onclick="closeSheetPicker()">&times;</button>
+        </div>
+        <div class="sheet-options-list" id="sheet-options-body"></div>
+        <div class="sheet-drag-handle"></div>
+      </div>
+    </div>
+
+    <!-- PERFORMANCE TRACKER MODAL (Weekly & Monthly Sales, POB & Cash) -->
+    <div id="performance-modal-dialog" class="popup-modal-overlay" onclick="if(event.target===this) closePerformanceModal()">
+      <div class="popup-modal-content">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <div>
+            <b style="font-size:16px; color:#0D6E5B;">MR Performance Tracker</b>
+            <div style="font-size:11px; color:#64748b;" id="perf-mr-subtitle">Sales, POB & Cash Summary</div>
+          </div>
+          <button onclick="closePerformanceModal()" style="background:#fee2e2; border:none; width:28px; height:28px; border-radius:50%; color:#dc2626; font-weight:900; cursor:pointer;">&times;</button>
+        </div>
+
+        <div class="perf-tabs">
+          <button id="tab-perf-week" class="perf-tab-btn active" onclick="switchPerfTab('week')">This Week (7 Days)</button>
+          <button id="tab-perf-month" class="perf-tab-btn" onclick="switchPerfTab('month')">This Month</button>
+        </div>
+
+        <div class="perf-kpi-grid">
+          <div class="perf-kpi-box" style="background:#ecfdf5; border-color:#a7f3d0;">
+            <div class="perf-kpi-lbl" style="color:#065f46;">Total POB Sales</div>
+            <div class="perf-kpi-val" style="color:#0D6E5B;" id="perf-val-pob">₹0</div>
+          </div>
+          <div class="perf-kpi-box" style="background:#fffbeb; border-color:#fde68a;">
+            <div class="perf-kpi-lbl" style="color:#92400e;">Cash Collected</div>
+            <div class="perf-kpi-val" style="color:#b45309;" id="perf-val-cash">₹0</div>
+          </div>
+          <div class="perf-kpi-box">
+            <div class="perf-kpi-lbl">Doctor Visits</div>
+            <div class="perf-kpi-val" id="perf-val-calls">0</div>
+          </div>
+          <div class="perf-kpi-box">
+            <div class="perf-kpi-lbl">Productive Calls</div>
+            <div class="perf-kpi-val" id="perf-val-prod">0</div>
+          </div>
+        </div>
+
+        <div style="font-size:11.5px; font-weight:800; color:#0f172a; margin-bottom:6px;">Recent Entries in Period:</div>
+        <div id="perf-recent-list" style="max-height:240px; overflow-y:auto; padding-right:2px;"></div>
+      </div>
+    </div>
+
+    <!-- TARGET & TARGET REPORT MODAL -->
+    <div id="target-modal-dialog" class="popup-modal-overlay" onclick="if(event.target===this) closeTargetModal()">
+      <div class="popup-modal-content">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <div>
+            <b style="font-size:16px; color:#0D6E5B;">Monthly Target & Report</b>
+            <div style="font-size:11px; color:#64748b;" id="target-mr-subtitle">Target vs Achievement</div>
+          </div>
+          <button onclick="closeTargetModal()" style="background:#fee2e2; border:none; width:28px; height:28px; border-radius:50%; color:#dc2626; font-weight:900; cursor:pointer;">&times;</button>
+        </div>
+
+        <!-- Set / Update Monthly Target Box -->
+        <div style="background:#f4faf8; border:1px solid #cde5df; border-radius:14px; padding:11px; margin-bottom:12px;">
+          <div style="font-size:11px; font-weight:800; color:#0D6E5B; margin-bottom:6px;">Set Monthly Target (<span id="target-month-label">This Month</span>):</div>
+          <div style="display:flex; gap:7px;">
+            <input type="number" id="input-monthly-pob-target" class="text-input" placeholder="POB Target (₹)" style="margin-bottom:0; background:#ffffff;">
+            <input type="number" id="input-monthly-calls-target" class="text-input" placeholder="Calls Target" style="margin-bottom:0; background:#ffffff; width:115px;">
+            <button type="button" class="btn-main btn-blue" onclick="saveMRMonthlyTarget()" style="width:auto; padding:0 13px; height:39px;">
+              Save
+            </button>
+          </div>
+        </div>
+
+        <!-- Target Progress Summary -->
+        <div class="perf-kpi-grid">
+          <div class="perf-kpi-box" style="background:#ecfdf5; border-color:#a7f3d0;">
+            <div class="perf-kpi-lbl" style="color:#065f46;">POB Achieved</div>
+            <div class="perf-kpi-val" style="color:#0D6E5B;" id="tgt-pob-achieved">₹0</div>
+            <div style="font-size:10px; font-weight:700; color:#047857; margin-top:2px;" id="tgt-pob-goal">of ₹0 Target (0%)</div>
+          </div>
+          <div class="perf-kpi-box" style="background:#e0f2fe; border-color:#bae6fd;">
+            <div class="perf-kpi-lbl" style="color:#0369a1;">Visits Achieved</div>
+            <div class="perf-kpi-val" style="color:#0284c7;" id="tgt-calls-achieved">0</div>
+            <div style="font-size:10px; font-weight:700; color:#0369a1; margin-top:2px;" id="tgt-calls-goal">of 0 Target (0%)</div>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div style="margin-bottom:14px;">
+          <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:800; color:#334155; margin-bottom:4px;">
+            <span>Overall Target Completion</span>
+            <span id="tgt-overall-pct" style="color:#0D6E5B;">0%</span>
+          </div>
+          <div style="width:100%; height:8px; background:#e2e8f0; border-radius:99px; overflow:hidden;">
+            <div id="tgt-overall-bar" style="width:0%; height:100%; background:linear-gradient(90deg, #0D6E5B, #10b981); border-radius:99px; transition:width 0.3s ease;"></div>
+          </div>
+        </div>
+
+        <!-- Create Target Report Button -->
+        <button type="button" class="btn-main btn-green" onclick="generateTargetReport()" style="padding:11px; font-size:13px;">
+          <i class="fa-solid fa-file-invoice"></i> Create Target Report (PDF)
         </button>
       </div>
     </div>
 
-    <!-- CUSTOM BOTTOM SHEET PICKER -->
-    <div id="sheet-picker-container" class="sheet-picker-overlay" onclick="closeSheetPicker(event)">
-      <div class="sheet-picker-modal" onclick="event.stopPropagation()">
-        <div class="sheet-header">
-          <span style="font-size:13px; font-weight:900; color:#0f172a;" id="sheet-modal-title">Select Option</span>
-          <button onclick="closeSheetPicker()" style="background:#e2e8f0; border:none; width:26px; height:26px; border-radius:50%; font-weight:900; color:#475569; cursor:pointer;">&times;</button>
+    <!-- DEDICATED ADD DOCTOR MODAL (Opens after Step 1: Select Route) -->
+    <div id="add-doctor-modal-dialog" class="popup-modal-overlay" onclick="if(event.target===this) closeAddDoctorModal()">
+      <div class="popup-modal-content" style="background: linear-gradient(180deg, #ffffff 0%, #f3faf7 100%);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div style="width:40px; height:40px; border-radius:13px; background:linear-gradient(135deg, #0D6E5B, #14967d); color:#ffffff; display:flex; align-items:center; justify-content:center; font-size:17px;">
+              <i class="fa-solid fa-user-doctor"></i>
+            </div>
+            <div>
+              <b style="font-size:16px; color:#0f172a;">Add New Doctor</b>
+              <div style="font-size:11px; color:#0D6E5B; font-weight:800;" id="add-doc-route-badge">Route Selected</div>
+            </div>
+          </div>
+          <button onclick="closeAddDoctorModal()" style="background:#fee2e2; border:none; width:30px; height:30px; border-radius:50%; color:#dc2626; font-weight:900; cursor:pointer;">&times;</button>
         </div>
-        <div class="sheet-options-list" id="sheet-options-body"></div>
+
+        <label class="route-field-label" for="doc-name">DOCTOR NAME</label>
+        <div style="display:flex; align-items:center; border:1.4px solid #d5e0e5; border-radius:10px; background:#fbfdfe; overflow:hidden; margin-bottom:4px; min-height:43px;">
+          <span style="padding:0 12px; background:#e2e8f0; color:#64748b; font-size:13.5px; font-weight:800; align-self:stretch; display:inline-flex; align-items:center; border-right:1.4px solid #d5e0e5; user-select:none;">Dr.</span>
+          <input type="text" id="doc-name" placeholder="e.g. R.K. Sharma" style="border:none; outline:none; background:transparent; padding:10px 12px; font-size:13.5px; font-weight:700; color:#0f172a; width:100%;">
+        </div>
+
+        <div class="doctor-fields-row">
+          <div class="doctor-field-half">
+            <label class="route-field-label" for="doc-area">AREA / MARKET</label>
+            <input type="text" id="doc-area" class="text-input route-input" placeholder="Auto-filled from Route">
+          </div>
+          <div class="doctor-field-half">
+            <label class="route-field-label" for="doc-mobile">MOBILE NUMBER</label>
+            <input type="tel" id="doc-mobile" class="text-input route-input" placeholder="98370XXXXX">
+          </div>
+        </div>
+
+        <label class="route-field-label" for="doc-address">CLINIC ADDRESS</label>
+        <input type="text" id="doc-address" class="text-input route-input" placeholder="Shop / Building / Street Address">
+
+        <label class="route-field-label" for="doc-landmark">LANDMARK</label>
+        <input type="text" id="doc-landmark" class="text-input route-input" placeholder="e.g. Near LIC Building">
+
+        <div class="doctor-action-row" style="margin-top:14px;">
+          <button type="button" class="doctor-gps-button" onclick="captureDoctorGPS()">
+            <i class="fa-solid fa-location-crosshairs"></i> Lock GPS
+          </button>
+          <button type="button" class="doctor-save-button" onclick="saveDoctorToBelt()">
+            <i class="fa-solid fa-check"></i> Save Doctor
+          </button>
+        </div>
+        <div id="gps-status-indicator" class="doctor-gps-status">GPS Status: Not locked</div>
       </div>
     </div>
 
     <!-- MANUAL POB & CASH MODAL -->
     <div id="pob-modal-dialog" class="popup-modal-overlay">
-      <div class="popup-modal-content" style="border: 2px solid var(--emerald-dark);">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <div class="popup-modal-content">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
           <div>
-            <b style="font-size:14.5px; color:#15803d;" id="selected-doc-display">Doctor Name</b>
-            <div style="font-size:10px; color:#64748b;" id="selected-doc-subline">Manual POB & Cash Entry</div>
+            <b style="font-size:15px; color:#0D6E5B;" id="selected-doc-display">Doctor Name</b>
+            <div style="font-size:10.5px; color:#64748b;" id="selected-doc-subline">Manual POB & Cash Entry</div>
           </div>
-          <button onclick="closePOBBox()" style="background:#fee2e2; border:none; width:26px; height:26px; border-radius:50%; color:red; font-weight:900; cursor:pointer;">&times;</button>
+          <button onclick="closePOBBox()" style="background:#fee2e2; border:none; width:28px; height:28px; border-radius:50%; color:#dc2626; font-weight:900; cursor:pointer;">&times;</button>
         </div>
 
-        <div style="font-size:11px; font-weight:800; color:#0f172a; margin-bottom:4px; display:flex; justify-content:space-between;">
+        <div style="font-size:11px; font-weight:800; color:#0f172a; margin-bottom:5px; display:flex; justify-content:space-between;">
           <span>Booked Items List:</span>
-          <span id="lbl-item-count" style="color:#0284c7; font-weight:800;">0 Items</span>
+          <span id="lbl-item-count" style="color:#0D6E5B; font-weight:800;">0 Items</span>
         </div>
-        <div id="pob-items-container" style="max-height:100px; overflow-y:auto; margin-bottom:8px;"></div>
+        <div id="pob-items-container" style="max-height:110px; overflow-y:auto; margin-bottom:9px;"></div>
 
-        <div style="background:#f8fafc; border:1.2px solid #cbd5e1; border-radius:8px; padding:8px; margin-bottom:10px;">
-          <div style="font-size:11px; font-weight:800; color:#334155; margin-bottom:5px;">Add Product Order:</div>
+        <div id="pob-order-section" style="background:#f4faf8; border:1px solid #cde5df; border-radius:14px; padding:10px; margin-bottom:11px;">
+          <div style="font-size:11px; font-weight:800; color:#0D6E5B; margin-bottom:6px;">Add Product Order:</div>
           
-          <div id="pob-item-trigger" class="custom-select-trigger" onclick="openProductPicker()" style="margin-bottom:6px; border-color:#cbd5e1; padding:7px 10px;">
-            <span id="pob-item-label" style="font-size:11.5px;">Select Product</span>
-            <i class="fa-solid fa-chevron-down" style="font-size:9px; color:#64748b;"></i>
+          <div id="pob-item-trigger" class="custom-select-trigger" onclick="openProductPicker()" style="margin-bottom:7px; background:#ffffff; padding:8px 10px;">
+            <span id="pob-item-label" style="font-size:12px;">Select Product</span>
+            <i class="fa-solid fa-chevron-down" style="font-size:9px; color:#0D6E5B;"></i>
           </div>
           <input type="hidden" id="pob-item-name">
 
           <div style="display:flex; gap:6px;">
-            <input type="number" id="pob-manual-rate" class="text-input" placeholder="Rate (₹)" style="margin-bottom:4px;">
-            <input type="number" id="pob-qty" class="text-input" placeholder="Quantity" style="margin-bottom:4px;">
-            <button type="button" class="btn-main btn-blue" onclick="manualAddProductRow()" style="width: auto; padding: 6px 12px; height: 33px;">
+            <input type="number" id="pob-manual-rate" class="text-input" placeholder="Rate (₹)" style="margin-bottom:0;">
+            <input type="number" id="pob-qty" class="text-input" placeholder="Qty" style="margin-bottom:0;">
+            <button type="button" class="btn-main btn-blue" onclick="manualAddProductRow()" style="width: auto; padding: 0 14px; height: 39px;">
               <i class="fa-solid fa-plus"></i> Add
             </button>
           </div>
         </div>
 
-        <div style="display:flex; gap:6px; margin-bottom:10px;">
-          <div style="flex:1;">
-            <label style="font-size:9.5px; font-weight:800; color:#15803d;">TOTAL POB (₹)</label>
-            <input type="number" id="pob-total-amount" class="text-input" readonly placeholder="0" style="background:#f0fdf4; font-weight:800; color:#15803d; margin-bottom:0;">
+        <div style="display:flex; gap:8px; margin-bottom:12px;">
+          <div id="pob-amount-wrap" style="flex:1;">
+            <label style="font-size:10px; font-weight:800; color:#0D6E5B;">TOTAL POB (₹)</label>
+            <input type="number" id="pob-total-amount" class="text-input" readonly placeholder="0" style="background:#e6f4f1; font-weight:900; color:#0D6E5B; margin-bottom:0;">
           </div>
-          <div style="flex:1;">
-            <label style="font-size:9.5px; font-weight:800; color:#b45309;">CASH RECEIVED (₹)</label>
-            <input type="number" id="pob-cash-received" class="text-input" placeholder="Cash (₹)" style="background:#fffbeb; border-color:#f59e0b; font-weight:800; color:#b45309; margin-bottom:0;">
+          <div id="cash-amount-wrap" style="flex:1;">
+            <label style="font-size:10px; font-weight:800; color:#b45309;">CASH RECEIVED (₹)</label>
+            <input type="number" id="pob-cash-received" class="text-input" placeholder="Cash (₹)" style="background:#fffbeb; border-color:#f59e0b; font-weight:900; color:#b45309; margin-bottom:0;">
           </div>
         </div>
         
-        <button class="btn-main btn-green" onclick="confirmPOBAndCash()" style="padding:10px; font-size:12.5px;">
+        <button class="btn-main btn-green" id="pob-submit-button" onclick="confirmPOBAndCash()" style="padding:11px; font-size:13px;">
           <i class="fa-solid fa-check"></i> Submit POB & Cash
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DCR REPORT MODAL -->
+  <div id="dcr-overlay" class="dcr-overlay" onclick="closeDCRIfBackdrop(event)">
+    <div class="dcr-dialog" role="dialog" aria-modal="true" aria-label="Daily Call Report">
+      <div class="dcr-actions" style="margin-top:0;margin-bottom:10px;">
+        <button class="btn-main btn-blue dcr-close" onclick="closeDCR()"><i class="fa-solid fa-arrow-left"></i> Back</button>
+        <button class="btn-main btn-green" onclick="window.print()"><i class="fa-solid fa-file-pdf"></i> Save / Share PDF</button>
+      </div>
+      <div id="dcr-report-content"></div>
+    </div>
+  </div>
+
+  <!-- DESIGNER MODERN CONFIRM / ALERT MODAL (Replaces native browser popup) -->
+  <div id="fx-dialog-overlay" class="fx-dialog-overlay" onclick="if(event.target===this) closeFxDialog(false)">
+    <div class="fx-dialog-card">
+      <div class="fx-dialog-icon" id="fx-dialog-icon"><i class="fa-solid fa-circle-check"></i></div>
+      <div class="fx-dialog-title" id="fx-dialog-title">Confirm Action</div>
+      <div class="fx-dialog-msg" id="fx-dialog-msg"></div>
+      <div id="fx-dialog-custom-body"></div>
+      <div class="fx-dialog-actions" id="fx-dialog-actions">
+        <button type="button" class="fx-btn-cancel" id="fx-dialog-cancel" onclick="closeFxDialog(false)">Cancel</button>
+        <button type="button" class="fx-btn-ok" id="fx-dialog-ok" onclick="closeFxDialog(true)">Confirm</button>
       </div>
     </div>
   </div>
@@ -573,20 +1542,33 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
 
-    let activeMR = "";
-    let staffDataCache = [
-      { name: "Rahul Sharma", pin: "1234" },
-      { name: "Amit Verma", pin: "1234" }
+    const MOTIVATIONAL_QUOTES = [
+      "Every call builds trust. Make today count.",
+      "Consistency in the field turns visits into prescriptions.",
+      "Great doctors remember MRs who bring genuine value.",
+      "One focused call at a time builds a winning month.",
+      "Discipline in every route leads to unstoppable growth.",
+      "Your energy in the clinic creates confidence in the brand."
     ];
+
+    let activeMR = "";
+    let activeMRKey = "";
+    let staffDataCache = [];
+    let currentMRTarget = { pobTarget: 50000, callsTarget: 150 };
+
+    function makeSafeKey(str) {
+      return String(str || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || "default_mr";
+    }
     let punchedIn = false;
     let punchInStartTime = 0;
     let sessionTimerInterval = null;
 
     let capturedDocLat = null, capturedDocLng = null;
     let selectedDoctorForPOB = null;
+    let currentEntryMode = "both";
     let selectedDoctorLocation = {};
-    
     let currentPOBItemsList = [];
+    let currentPerfTab = "week";
 
     const GEOFENCE_RADIUS_METERS = 50;
     const REQUIRED_DWELL_SECONDS = 120;
@@ -601,9 +1583,126 @@
       "2nd Monday", "2nd Tuesday", "2nd Wednesday", "2nd Thursday", "2nd Friday", "2nd Saturday"
     ];
 
+    function getDayOrderIndex(dayStr) {
+      if (!dayStr) return 999;
+      const clean = String(dayStr).trim().toLowerCase();
+      const idx = CYCLE_DAYS_12.findIndex(d => d.toLowerCase() === clean);
+      return idx === -1 ? 998 : idx;
+    }
+
+    function openAddDoctorModal() {
+      const belts = getDeduplicatedSortedRoutes();
+      if (!belts.length) {
+        alert("No routes available. Please create a route first from 'My Routes'.");
+        openMyRoutes();
+        return;
+      }
+
+      // Step 1: Always prompt user to Select Route first
+      openBeltPicker(selectedBelt => {
+        if (!selectedBelt) return;
+        const badgeEl = document.getElementById("add-doc-route-badge");
+        if (badgeEl) {
+          badgeEl.innerText = `${String(selectedBelt.day || "").toUpperCase()} • ${selectedBelt.name}`;
+        }
+        // Auto-populate Area / Market with the selected route name
+        const areaInput = document.getElementById("doc-area");
+        if (areaInput) {
+          areaInput.value = selectedBelt.name || "";
+        }
+        const addrInput = document.getElementById("doc-address");
+        if (addrInput) addrInput.value = "";
+        // Step 2: Open Add New Doctor form modal
+        document.getElementById("add-doctor-modal-dialog").style.display = "flex";
+        setTimeout(() => document.getElementById("doc-name").focus(), 180);
+      }, "Add Doctor · Step 1: Select Route");
+    }
+
+    function closeAddDoctorModal() {
+      document.getElementById("add-doctor-modal-dialog").style.display = "none";
+    }
+
+    let fxDialogResolver = null;
+    function showDesignerDialog({ title = "FieldRx", message = "", customHtml = "", icon = "fa-solid fa-arrow-right-arrow-left", confirmText = "Confirm", cancelText = "Cancel", showCancel = true } = {}) {
+      document.getElementById("fx-dialog-title").innerText = title;
+      const msgEl = document.getElementById("fx-dialog-msg");
+      msgEl.innerText = message;
+      msgEl.style.display = message ? "block" : "none";
+      document.getElementById("fx-dialog-custom-body").innerHTML = customHtml || "";
+      document.getElementById("fx-dialog-icon").innerHTML = `<i class="${icon}"></i>`;
+      document.getElementById("fx-dialog-ok").innerText = confirmText;
+      const cancelBtn = document.getElementById("fx-dialog-cancel");
+      cancelBtn.innerText = cancelText;
+      cancelBtn.style.display = showCancel ? "block" : "none";
+      document.getElementById("fx-dialog-overlay").style.display = "flex";
+      return new Promise(resolve => { fxDialogResolver = resolve; });
+    }
+    function closeFxDialog(result) {
+      document.getElementById("fx-dialog-overlay").style.display = "none";
+      if (typeof fxDialogResolver === "function") {
+        const fn = fxDialogResolver;
+        fxDialogResolver = null;
+        fn(result);
+      }
+    }
+    function showDesignerAlert(title, message, icon = "fa-solid fa-circle-info") {
+      return showDesignerDialog({ title, message, icon, confirmText: "OK", showCancel: false });
+    }
+
     let currentPickerCallback = null;
 
-    // GPS HELPER: always use a fresh, high-accuracy fix; never substitute fixed coordinates.
+    function setDailyMotivationalQuote() {
+      const dayIdx = new Date().getDate() % MOTIVATIONAL_QUOTES.length;
+      const el = document.getElementById("daily-motivational-quote");
+      if (el) el.innerText = MOTIVATIONAL_QUOTES[dayIdx];
+    }
+
+    let lastVerifiedGpsFix = null;
+    let lastMockAlertTimestamp = 0;
+
+    function checkAndRejectMockLocation(position, lat, lng, accuracy) {
+      try {
+        const coords = (position && position.coords) || {};
+        // 1. Check native Android / Capacitor / Browser mock flags (`isFromMockProvider`, `isMock`, `mocked`)
+        const isFlaggedMock = Boolean(
+          (position && (position.isFromMockProvider === true || position.isMock === true || position.mocked === true)) ||
+          (coords.isFromMockProvider === true || coords.isMock === true || coords.mocked === true)
+        );
+
+        // 2. Heuristic check: Impossible teleportation jump (> 2 km in < 10 seconds)
+        let isTeleportJump = false;
+        const nowTs = Date.now();
+        if (lastVerifiedGpsFix && (nowTs - lastVerifiedGpsFix.timestamp) > 0 && (nowTs - lastVerifiedGpsFix.timestamp) < 10000) {
+          const jumpDist = calculateDistanceInMeters(lastVerifiedGpsFix.lat, lastVerifiedGpsFix.lng, lat, lng);
+          if (jumpDist > 2000) {
+            isTeleportJump = true;
+          }
+        }
+
+        if (isFlaggedMock || isTeleportJump) {
+          const reason = isFlaggedMock ? "Mock Location Provider (isFromMockProvider)" : "Sudden GPS Location Jump";
+          if (activeMR && (nowTs - lastMockAlertTimestamp) > 60000) {
+            lastMockAlertTimestamp = nowTs;
+            sendOwnerNotification(
+              "⚠️ Fake GPS / Mock Location Alert",
+              `🚨 ${activeMR} attempted to use Fake/Mock GPS (${reason}) at ${formatTime12Hour(new Date())}. Location blocked!`,
+              "mock_gps_alert",
+              "red",
+              { lat, lng, reason }
+            );
+          }
+          throw new Error("Fake / Mock GPS Detected! Please turn off Mock Location app in Developer Options to continue.");
+        }
+
+        lastVerifiedGpsFix = { lat, lng, timestamp: nowTs };
+      } catch (err) {
+        if (err && String(err.message || "").includes("Fake / Mock GPS Detected")) {
+          throw err;
+        }
+        // Safely ignore any unsupported property access on older WebViews so normal GPS never breaks
+      }
+    }
+
     async function getCurrentGPSPosition(options = {}) {
       const maxAccuracy = Number.isFinite(options.maxAccuracy) ? options.maxAccuracy : 100;
       const timeout = Number.isFinite(options.timeout) ? options.timeout : 45000;
@@ -620,10 +1719,11 @@
         if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
           throw new Error("GPS returned invalid coordinates. Please try again in an open area.");
         }
+        checkAndRejectMockLocation(position, lat, lng, accuracy);
         if (Number.isFinite(accuracy) && accuracy > maxAccuracy) {
           throw new Error(`GPS accuracy is currently ${Math.round(accuracy)} metres. Need ${maxAccuracy}m or better. Move to an open area and retry.`);
         }
-        return { coords: { latitude: lat, longitude: lng, accuracy: Number.isFinite(accuracy) ? accuracy : null } };
+        return { coords: { latitude: lat, longitude: lng, accuracy: Number.isFinite(accuracy) ? accuracy : null, isFromMockProvider: false } };
       }
 
       if (isNativeApp) {
@@ -673,25 +1773,40 @@
       document.getElementById("drawer-backdrop").style.display = "none";
     }
 
-    function toggleCollectionsDropdown() {
-      const p = document.getElementById("collections-dropdown-panel");
-      p.style.display = (p.style.display === "block") ? "none" : "block";
-    }
-
     function openSheetPicker(title, items, selectedVal, onSelect) {
       document.getElementById("sheet-modal-title").innerText = title;
       const body = document.getElementById("sheet-options-body");
       currentPickerCallback = onSelect;
 
-      body.innerHTML = items.map(item => {
+      const pillPalettes = [
+        { bg: "linear-gradient(135deg, #d1fae5, #a7f3d0)", color: "#065f46" },
+        { bg: "linear-gradient(135deg, #e0f2fe, #bae6fd)", color: "#0369a1" },
+        { bg: "linear-gradient(135deg, #fef3c7, #fde68a)", color: "#b45309" },
+        { bg: "linear-gradient(135deg, #f3e8ff, #e9d5ff)", color: "#6d28d9" }
+      ];
+
+      body.innerHTML = items.map((item, index) => {
         const isSelected = (item.value === selectedVal);
+        const pal = pillPalettes[index % pillPalettes.length];
+        const pillStyle = isSelected
+          ? "background: linear-gradient(135deg, #0D6E5B, #14967d); color: #ffffff;"
+          : `background: ${item.iconBg || pal.bg}; color: ${item.iconColor || pal.color};`;
+
         return `
           <div class="sheet-item-card ${isSelected ? 'selected' : ''}" onclick="selectSheetOption('${item.value}')">
-            <div style="display:flex; align-items:center; gap:9px;">
-              ${item.icon ? `<i class="${item.icon}" style="font-size:13px; color:${isSelected ? '#0284c7' : '#64748b'};"></i>` : ''}
-              <span style="font-size:12.8px; font-weight:800; color:${isSelected ? '#0369a1' : '#1e293b'};">${item.label}</span>
+            <div style="display:flex; align-items:center; gap:12px; min-width:0; flex:1;">
+              ${item.icon ? `<div class="sheet-item-icon-pill" style="${pillStyle}"><i class="${item.icon}"></i></div>` : ''}
+              <div style="display:flex; flex-direction:column; gap:3px; min-width:0;">
+                ${item.dayTag ? `<span style="font-size:11px; font-weight:900; color:${isSelected ? '#047857' : '#0D6E5B'}; letter-spacing:0.6px; text-transform:uppercase;">${item.dayTag}</span>` : ''}
+                <span style="font-size:14.5px; font-weight:800; color:${isSelected ? '#065f46' : '#0f172a'}; letter-spacing:-0.2px;">${item.label}</span>
+                ${item.subtext ? `<span style="font-size:11px; font-weight:600; color:#64748b; line-height:1.35; white-space:normal;">${item.subtext}</span>` : ''}
+              </div>
             </div>
-            ${item.badge ? `<span style="font-size:10px; font-weight:800; background:${item.badgeBg || '#fee2e2'}; color:${item.badgeColor || '#b91c1c'}; padding:2px 7px; border-radius:5px;">${item.badge}</span>` : (isSelected ? '<i class="fa-solid fa-circle-check" style="color:#0284c7; font-size:14px;"></i>' : '')}
+            ${item.badge
+              ? `<span style="font-size:10.5px; font-weight:800; background:${item.badgeBg || '#fee2e2'}; color:${item.badgeColor || '#b91c1c'}; padding:3px 9px; border-radius:99px; flex-shrink:0;">${item.badge}</span>`
+              : (isSelected
+                  ? '<span style="width:24px; height:24px; border-radius:50%; background:#0D6E5B; color:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:11px; flex-shrink:0;"><i class="fa-solid fa-check"></i></span>'
+                  : '<i class="fa-solid fa-chevron-right" style="color:#cbd5e1; font-size:12px; flex-shrink:0;"></i>')}
           </div>
         `;
       }).join('');
@@ -700,8 +1815,11 @@
     }
 
     function selectSheetOption(val) {
-      if (currentPickerCallback) currentPickerCallback(val);
+      const callback = currentPickerCallback;
       closeSheetPicker();
+      if (typeof callback === "function") {
+        callback(val);
+      }
     }
 
     function closeSheetPicker(e) {
@@ -719,40 +1837,93 @@
       });
     }
 
-    function openBeltPicker() {
-      const belts = window.currentBelts || [];
-      const items = belts.map(b => ({
-        value: b.id,
-        label: `${b.name} (${b.day})`,
-        icon: "fa-solid fa-route"
-      }));
+    function getDeduplicatedSortedRoutes() {
+      const rawBelts = window.currentBelts || [];
+      const byDayMap = new Map();
+      const unscheduled = [];
+
+      rawBelts.forEach(b => {
+        if (!b || !b.day) {
+          unscheduled.push(b);
+          return;
+        }
+        const dayKey = String(b.day).trim().toLowerCase();
+        const existing = byDayMap.get(dayKey);
+        if (!existing) {
+          byDayMap.set(dayKey, b);
+        } else {
+          // Prefer the route that has doctors saved (or the newer entry)
+          const oldDocs = Array.isArray(existing.doctors) ? existing.doctors.length : 0;
+          const newDocs = Array.isArray(b.doctors) ? b.doctors.length : 0;
+          if (newDocs > oldDocs || (newDocs === oldDocs && String(b.id) > String(existing.id))) {
+            byDayMap.set(dayKey, b);
+          }
+        }
+      });
+
+      const uniqueList = [...Array.from(byDayMap.values()), ...unscheduled];
+      uniqueList.sort((a, b) => getDayOrderIndex(a.day) - getDayOrderIndex(b.day));
+      return uniqueList;
+    }
+
+    function openBeltPicker(onAfterSelectCallback = null, customTitle = "12-Day Tour Plan · Select Route") {
+      const belts = getDeduplicatedSortedRoutes();
+      if (!belts.length) {
+        return alert("No routes available. Please create a route first from 'My Routes'.");
+      }
+
+      const items = belts.map(b => {
+        const dayUpper = String(b.day || "UNASSIGNED").toUpperCase();
+        const docCount = Array.isArray(b.doctors) ? b.doctors.length : 0;
+        return {
+          value: b.id,
+          dayTag: dayUpper,
+          label: b.name || "Unnamed Area",
+          subtext: `${docCount} ${docCount === 1 ? "Doctor" : "Doctors"}`,
+          icon: "fa-solid fa-route"
+        };
+      });
+
       const cur = document.getElementById("active-belt-dropdown").value;
-      openSheetPicker("Select Active Route / Belt", items, cur, val => {
+      openSheetPicker(customTitle, items, cur, val => {
         document.getElementById("active-belt-dropdown").value = val;
         const selected = belts.find(x => x.id === val);
-        document.getElementById("active-belt-label").innerText = selected ? `${selected.name} (${selected.day})` : "Select Belt";
+        document.getElementById("active-belt-label").innerText = selected ? `${String(selected.day || "").toUpperCase()} · ${selected.name}` : "-";
+        document.getElementById("tile-select-route").classList.add("is-active");
+        document.getElementById("route-doctors-section").style.display = "block";
+        document.getElementById("activity-prompt-text").innerText = "Showing doctors for selected route below";
         loadBeltDoctors();
+        if (typeof onAfterSelectCallback === "function") {
+          onAfterSelectCallback(selected);
+        }
       });
     }
 
     function openDayPicker() {
       const belts = window.currentBelts || [];
       const items = CYCLE_DAYS_12.map((dayName, idx) => {
-        const isEngaged = belts.some(b => b.day === dayName);
+        const assignedRoute = belts.find(b => b.day === dayName);
+        const places = assignedRoute && Array.isArray(assignedRoute.doctors)
+          ? [...new Set(assignedRoute.doctors.map(d => (d.area || d.market || "").trim()).filter(Boolean))]
+          : [];
+        const placeText = places.length
+          ? "Places: " + places.slice(0, 4).join(", ") + (places.length > 4 ? ` +${places.length - 4} more` : "")
+          : (assignedRoute ? "Places: No doctors/areas added yet" : "Available (Free Day)");
         return {
           value: dayName,
-          label: `${idx + 1}. ${dayName}`,
+          label: `${idx + 1}. ${dayName.toUpperCase()}`,
+          subtext: assignedRoute ? `Route: ${assignedRoute.name} · ${placeText}` : placeText,
           icon: "fa-regular fa-calendar-days",
-          badge: isEngaged ? "Engaged" : "Free",
-          badgeBg: isEngaged ? "#fee2e2" : "#dcfce7",
-          badgeColor: isEngaged ? "#b91c1c" : "#15803d"
+          badge: assignedRoute ? "Engaged" : "Free",
+          badgeBg: assignedRoute ? "#fee2e2" : "#dcfce7",
+          badgeColor: assignedRoute ? "#b91c1c" : "#15803d"
         };
       });
       const cur = document.getElementById("new-belt-day").value;
-      openSheetPicker("Select Day (12-Day Schedule)", items, cur, val => {
+      openSheetPicker("Select Day · Route & Places", items, cur, val => {
         document.getElementById("new-belt-day").value = val;
         const idx = CYCLE_DAYS_12.indexOf(val) + 1;
-        document.getElementById("new-belt-day-label").innerText = `${idx}. ${val}`;
+        document.getElementById("new-belt-day-label").innerText = `${idx}. ${val.toUpperCase()}`;
         checkSelectedDayStatus();
       });
     }
@@ -775,64 +1946,92 @@
       });
     }
 
-    function openFreeDaysShiftPicker() {
-      if (!window.activeConflictBelt) return;
-      const b = window.activeConflictBelt;
-      const belts = window.currentBelts || [];
-      const freeDays = CYCLE_DAYS_12.filter(d => !belts.some(belt => belt.day === d));
+    function openSimpleRouteSwap() {
+      const belts = getDeduplicatedSortedRoutes();
+      if (belts.length < 2) {
+        return alert("At least two routes are required to swap days. Please create another route first.");
+      }
 
-      if (freeDays.length === 0) return alert("All 12 days are fully engaged!");
+      const getPlaces = route => {
+        const doctors = Array.isArray(route.doctors) ? route.doctors : [];
+        const places = [...new Set(doctors.map(d => (d.area || d.market || "").trim()).filter(Boolean))];
+        return places.length ? places.slice(0, 5).join(", ") + (places.length > 5 ? ` +${places.length - 5} more` : "") : "No areas added yet";
+      };
 
-      const items = freeDays.map(d => ({
-        value: d,
-        label: `${CYCLE_DAYS_12.indexOf(d) + 1}. ${d}`,
-        icon: "fa-solid fa-calendar-check",
-        badge: "Free Day",
-        badgeBg: "#dcfce7",
-        badgeColor: "#15803d"
-      }));
+      const makeOptions = list => [...list]
+        .sort((a, b) => getDayOrderIndex(a.day) - getDayOrderIndex(b.day))
+        .map(route => ({
+          value: String(route.id),
+          dayTag: String(route.day || "UNASSIGNED").toUpperCase(),
+          label: route.name || "Unnamed Route",
+          subtext: `Areas: ${getPlaces(route)}`,
+          icon: "fa-solid fa-route"
+        }));
 
-      openSheetPicker(`Shift "${b.name}" to Free Day`, items, "", newDay => {
-        db.ref("belts/" + b.id).update({ day: newDay }).then(() => {
-          alert(`Success! "${b.name}" shifted to ${newDay}.`);
-          checkSelectedDayStatus();
-          renderBeltDropdown();
-        });
-      });
-    }
+      openSheetPicker("Swap Routes · Select First Route", makeOptions(belts), "", firstId => {
+        const firstRoute = (window.currentBelts || []).find(route => String(route.id) === String(firstId));
+        if (!firstRoute) return alert("First route not found.");
 
-    function openRouteSwapPicker() {
-      if (!window.activeConflictBelt) return;
-      const currentBelt = window.activeConflictBelt;
-      const belts = window.currentBelts || [];
-      const otherBelts = belts.filter(x => x.id !== currentBelt.id);
+        const latestBelts = window.currentBelts || [];
+        const secondChoices = latestBelts.filter(route => String(route.id) !== String(firstId));
+        openSheetPicker("Swap Routes · Select Second Route", makeOptions(secondChoices), "", secondId => {
+          const currentBelts = window.currentBelts || [];
+          const first = currentBelts.find(route => String(route.id) === String(firstId));
+          const second = currentBelts.find(route => String(route.id) === String(secondId));
 
-      if (otherBelts.length === 0) return alert("No other route exists to swap with!");
+          if (!first || !second || !first.day || !second.day) return alert("Route details are incomplete.");
+          if (first.day === second.day) return alert("Both routes are already on the same day.");
 
-      const items = otherBelts.map(x => ({
-        value: x.id,
-        label: `${x.name} (Currently: ${x.day})`,
-        icon: "fa-solid fa-repeat",
-        badge: "Swap Target",
-        badgeBg: "#e0f2fe",
-        badgeColor: "#0369a1"
-      }));
+          const swapVisualHtml = `
+            <div class="fx-swap-box">
+              <div class="fx-swap-row" style="border-bottom:1px solid #d5eee6; padding-bottom:8px; margin-bottom:6px;">
+                <span style="min-width:0; overflow:hidden; text-overflow:ellipsis;">${first.name}</span>
+                <span style="display:inline-flex; align-items:center; gap:5px; flex-shrink:0;">
+                  <span class="fx-day-pill" style="background:#fee2e2; color:#b91c1c;">${first.day}</span>
+                  <i class="fa-solid fa-arrow-right" style="color:#0D6E5B; font-size:10px;"></i>
+                  <span class="fx-day-pill" style="background:#dcfce7; color:#065f46;">${second.day}</span>
+                </span>
+              </div>
+              <div class="fx-swap-row">
+                <span style="min-width:0; overflow:hidden; text-overflow:ellipsis;">${second.name}</span>
+                <span style="display:inline-flex; align-items:center; gap:5px; flex-shrink:0;">
+                  <span class="fx-day-pill" style="background:#fee2e2; color:#b91c1c;">${second.day}</span>
+                  <i class="fa-solid fa-arrow-right" style="color:#0D6E5B; font-size:10px;"></i>
+                  <span class="fx-day-pill" style="background:#dcfce7; color:#065f46;">${first.day}</span>
+                </span>
+              </div>
+            </div>
+          `;
 
-      openSheetPicker(`Swap "${currentBelt.name}" With:`, items, "", targetBeltId => {
-        const targetBelt = belts.find(x => x.id === targetBeltId);
-        if (!targetBelt) return;
+          showDesignerDialog({
+            title: "Swap Tour Days?",
+            message: "Exchange the scheduled days between these two routes:",
+            customHtml: swapVisualHtml,
+            icon: "fa-solid fa-arrow-right-arrow-left",
+            confirmText: "Yes, Swap Days",
+            cancelText: "Cancel",
+            showCancel: true
+          }).then(confirmed => {
+            if (!confirmed) return;
 
-        const day1 = currentBelt.day;
-        const day2 = targetBelt.day;
+            const updates = {};
+            updates[`mr_data/${activeMRKey}/belts/${first.id}/day`] = second.day;
+            updates[`mr_data/${activeMRKey}/belts/${second.id}/day`] = first.day;
 
-        const updates = {};
-        updates["belts/" + currentBelt.id + "/day"] = day2;
-        updates["belts/" + targetBelt.id + "/day"] = day1;
-
-        db.ref().update(updates).then(() => {
-          alert(`Routes Swapped Successfully!`);
-          checkSelectedDayStatus();
-          renderBeltDropdown();
+            db.ref().update(updates).then(() => {
+              renderBeltDropdown();
+              checkSelectedDayStatus();
+              loadBeltDoctors();
+              showDesignerAlert(
+                "Routes Swapped!",
+                `${first.name} is now on ${second.day.toUpperCase()}.
+${second.name} is now on ${first.day.toUpperCase()}.`,
+                "fa-solid fa-circle-check"
+              );
+            }).catch(() => {
+              showDesignerAlert("Sync Failed", "Failed to save route swap. Please check internet connection.", "fa-solid fa-triangle-exclamation");
+            });
+          });
         });
       });
     }
@@ -874,47 +2073,68 @@
 
     function checkExistingLoginSession() {
       const savedUser = localStorage.getItem("valchem_active_mr");
+      const savedKey = localStorage.getItem("valchem_active_mr_key");
       const loginScreen = document.getElementById("mr-login-screen");
-      if (savedUser) {
+
+      if (savedUser && savedKey) {
         activeMR = savedUser;
-        document.getElementById("active-mr-display").innerText = activeMR;
+        activeMRKey = savedKey;
+        const homeMr = document.getElementById("home-mr-name");
+        if (homeMr) homeMr.innerText = activeMR;
         if (loginScreen) loginScreen.style.display = "none";
-        initPersistentPunchState();
-        updateMRCashDisplay();
-        loadBeltDoctors();
+        try {
+          attachMRScopedListeners();
+          initPersistentPunchState();
+        } catch (e) {
+          console.warn("Offline session init warning:", e);
+        }
       } else {
         if (loginScreen) loginScreen.style.display = "flex";
       }
     }
 
     function verifyAndLoginMR() {
-      const selectedName = document.getElementById("login-staff-select").value;
-      const enteredPin = document.getElementById("login-pin-input").value.trim();
+      const enteredId = document.getElementById("login-id-input").value.trim();
+      const enteredPass = document.getElementById("login-pin-input").value.trim();
       const errorEl = document.getElementById("login-error-msg");
       const loginScreen = document.getElementById("mr-login-screen");
 
-      if (!selectedName || !enteredPin) {
-        errorEl.innerText = "Please select staff and enter PIN!";
+      if (!enteredId || !enteredPass) {
+        errorEl.innerText = "Please enter your Login ID / Mobile and Password!";
         errorEl.style.display = "block";
         return;
       }
 
-      const foundStaff = staffDataCache.find(s => s.name === selectedName);
-      const actualPin = (foundStaff && foundStaff.pin) ? String(foundStaff.pin).trim() : "1234";
+      const normId = enteredId.toLowerCase();
+      const foundStaff = staffDataCache.find(s => {
+        const candidates = [s.loginId, s.mobile, s.phone, s.username, s.id, s.name]
+          .filter(Boolean)
+          .map(v => String(v).trim().toLowerCase());
+        return candidates.includes(normId);
+      });
 
-      if (enteredPin === actualPin) {
+      if (!foundStaff) {
+        errorEl.innerText = "Account not found! Ask Owner to create your Login ID.";
+        errorEl.style.display = "block";
+        return;
+      }
+
+      const actualPass = String(foundStaff.password || foundStaff.pin || "1234").trim();
+
+      if (enteredPass === actualPass) {
         errorEl.style.display = "none";
-        activeMR = selectedName;
+        activeMR = foundStaff.name || enteredId;
+        activeMRKey = makeSafeKey(foundStaff.id || foundStaff.loginId || foundStaff.mobile || foundStaff.name);
         localStorage.setItem("valchem_active_mr", activeMR);
-        document.getElementById("active-mr-display").innerText = activeMR;
+        localStorage.setItem("valchem_active_mr_key", activeMRKey);
+        document.getElementById("home-mr-name").innerText = activeMR;
         if (loginScreen) loginScreen.style.display = "none";
         document.getElementById("login-pin-input").value = "";
 
+        attachMRScopedListeners();
         initPersistentPunchState();
-        updateMRCashDisplay();
-        loadBeltDoctors();
       } else {
-        errorEl.innerText = "Invalid PIN! Please try again.";
+        errorEl.innerText = "Incorrect Password / PIN! Please try again.";
         errorEl.style.display = "block";
       }
     }
@@ -922,8 +2142,16 @@
     function logoutMR() {
       if (!confirm("Do you want to log out?")) return;
       stopGeofenceScanAndPing();
+      detachMRScopedListeners();
       localStorage.removeItem("valchem_active_mr");
+      localStorage.removeItem("valchem_active_mr_key");
       activeMR = "";
+      activeMRKey = "";
+      window.currentBelts = [];
+      window.allTransactions = [];
+      document.getElementById("active-belt-dropdown").value = "";
+      document.getElementById("active-belt-label").innerText = "-";
+      document.getElementById("route-doctors-section").style.display = "none";
       document.getElementById("login-pin-input").value = "";
       document.getElementById("mr-login-screen").style.display = "flex";
       closeSideDrawer();
@@ -942,6 +2170,7 @@
           type: type,
           badgeColor: badgeColor,
           mrName: activeMR || "Staff",
+          mrKey: activeMRKey || "",
           timestamp: now.getTime(),
           dateStr: getTodayDateString(),
           timeStr: formatTime12Hour(now),
@@ -965,7 +2194,6 @@
       return Math.round(R * c);
     }
 
-    // ROBUST INTERVAL GEOFENCE RADAR ENGINE
     function startGeofenceRadarEngine() {
       if (!punchedIn || !activeMR) return;
       if (radarIntervalTimer) clearInterval(radarIntervalTimer);
@@ -977,22 +2205,27 @@
         try {
           const pos = await getCurrentGPSPosition({ maxAccuracy: 50 });
           if (pos && pos.coords) {
-            document.getElementById("lbl-radar-status").innerHTML = `<span style="color:#15803d;">Radar Active (GPS Locked)</span>`;
+            document.getElementById("lbl-radar-status").innerHTML = `<span style="color:#0D6E5B;">Radar Active (GPS Locked)</span>`;
             evaluateGeofenceForDoctors(pos.coords.latitude, pos.coords.longitude);
           }
         } catch (err) {
-          document.getElementById("lbl-radar-status").innerText = "GPS Signal Searching...";
+          if (err && String(err.message || "").includes("Fake / Mock GPS")) {
+            document.getElementById("lbl-radar-status").innerHTML = `<span style="color:#dc2626; font-weight:900;"><i class="fa-solid fa-ban"></i> Mock GPS Blocked!</span>`;
+          } else {
+            document.getElementById("lbl-radar-status").innerText = "GPS Signal Searching...";
+          }
         }
       }, 5000);
     }
 
     async function forceRefreshRadarGPS() {
       const radarStatus = document.getElementById("lbl-radar-status");
+      if (!radarStatus) return;
       radarStatus.innerText = "Refreshing GPS...";
       try {
         const pos = await getCurrentGPSPosition({ maxAccuracy: 50 });
         if (pos && pos.coords) {
-          radarStatus.innerHTML = `<span style="color:#15803d;">Radar Active (GPS Locked)</span>`;
+          radarStatus.innerHTML = `<span style="color:#0D6E5B;">Radar Active (GPS Locked)</span>`;
           evaluateGeofenceForDoctors(pos.coords.latitude, pos.coords.longitude);
         } else {
           radarStatus.innerText = "GPS Signal Searching...";
@@ -1004,6 +2237,7 @@
 
     function evaluateGeofenceForDoctors(mrLat, mrLng) {
       const beltId = document.getElementById("active-belt-dropdown").value;
+      if (!beltId) return;
       const belts = window.currentBelts || [];
       const b = belts.find(x => x.id === beltId);
       if (!b || !b.doctors || b.doctors.length === 0) return;
@@ -1054,7 +2288,7 @@
         const remMins = Math.floor(remainingSeconds / 60);
         const remSecs = remainingSeconds % 60;
 
-        radarStatus.innerHTML = `<span style="color:#15803d;"><i class="fa-solid fa-location-dot"></i> At Dr. ${matchedDoctor.doc.name} (${matchedDoctor.distance}m)</span>`;
+        radarStatus.innerHTML = `<span style="color:#0D6E5B;"><i class="fa-solid fa-location-dot"></i> At Dr. ${matchedDoctor.doc.name} (${matchedDoctor.distance}m)</span>`;
         radarTimer.innerText = `Auto Check-in: ${remMins}:${remSecs < 10 ? '0' + remSecs : remSecs}`;
 
         if (elapsedSeconds >= REQUIRED_DWELL_SECONDS) {
@@ -1123,7 +2357,7 @@
         const timeStr = formatTime12Hour(now);
 
         const mrKey = activeMR.replace(/\s+/g, '_');
-        db.ref(`mr_pings/${mrKey}`).set({
+        db.ref(`mr_data/${activeMRKey}/pings`).set({
           mrName: activeMR,
           lat: lat,
           lng: lng,
@@ -1145,8 +2379,10 @@
     function stopGeofenceScanAndPing() {
       if (radarIntervalTimer) clearInterval(radarIntervalTimer);
       if (ping40MinInterval) clearInterval(ping40MinInterval);
-      document.getElementById("lbl-radar-status").innerText = "Idle (Punch In to Scan)";
-      document.getElementById("lbl-radar-timer").innerText = "";
+      const rStat = document.getElementById("lbl-radar-status");
+      const rTime = document.getElementById("lbl-radar-timer");
+      if (rStat) rStat.innerText = "Idle (Punch In to Scan)";
+      if (rTime) rTime.innerText = "";
     }
 
     let offlineStartTime = null;
@@ -1228,9 +2464,9 @@
           <div class="parsed-item-tag">
             <div>
               <b style="color:#0f172a;">${item.product}</b>
-              <div style="color:#475569; font-size:10px;">${item.qty} pcs × ₹${item.rate} = <b style="color:#15803d;">₹${item.amount}</b></div>
+              <div style="color:#475569; font-size:10px;">${item.qty} pcs × ₹${item.rate} = <b style="color:#0D6E5B;">₹${item.amount}</b></div>
             </div>
-            <button onclick="removePOBItemRow(${idx})" style="background:#fee2e2; border:none; color:red; border-radius:50%; width:20px; height:20px; cursor:pointer; font-weight:800;">&times;</button>
+            <button onclick="removePOBItemRow(${idx})" style="background:#fee2e2; border:none; color:#dc2626; border-radius:50%; width:20px; height:20px; cursor:pointer; font-weight:800;">&times;</button>
           </div>
         `;
       }).join('');
@@ -1264,21 +2500,24 @@
 
     function applyPunchUI(isActive) {
       punchedIn = isActive;
-      const btn = document.getElementById("btn-punch");
+      const tile = document.getElementById("tile-punch");
       const txt = document.getElementById("txt-punch");
       const statusEl = document.getElementById("lbl-punch-status");
+      const dotEl = document.getElementById("activity-duty-dot");
 
       if (isActive) {
-        btn.classList.add("punched-in");
-        txt.innerText = "Punched In";
-        statusEl.innerText = "Active in Field";
+        if (tile) tile.classList.add("is-active");
+        if (txt) txt.innerText = "Punch Out";
+        if (statusEl) statusEl.innerText = "On Duty (Active)";
+        if (dotEl) dotEl.classList.add("online");
         startSessionTimerDisplay();
         startGeofenceRadarEngine();
         start40MinLocationPing();
       } else {
-        btn.classList.remove("punched-in");
-        txt.innerText = "Punch In";
-        statusEl.innerText = "Punched Out";
+        if (tile) tile.classList.remove("is-active");
+        if (txt) txt.innerText = "Punch In";
+        if (statusEl) statusEl.innerText = "Punched Out";
+        if (dotEl) dotEl.classList.remove("online");
         stopSessionTimerDisplay();
         stopGeofenceScanAndPing();
       }
@@ -1294,7 +2533,7 @@
           const pos = await getCurrentGPSPosition({ maxAccuracy: 100 });
           executePunchIn(today, timeStr, pos.coords.latitude, pos.coords.longitude);
         } catch (err) {
-          alert("Punch In रोक दिया गया: " + (err.message || "सही GPS location नहीं मिली।"));
+          alert("Punch In blocked: " + (err.message || "Unable to fetch accurate GPS location."));
           return;
         }
       } else {
@@ -1303,7 +2542,7 @@
           const pos = await getCurrentGPSPosition({ maxAccuracy: 100 });
           executePunchOut(today, timeStr, pos.coords.latitude, pos.coords.longitude);
         } catch (err) {
-          alert("Punch Out रोक दिया गया: " + (err.message || "सही GPS location नहीं मिली।"));
+          alert("Punch Out blocked: " + (err.message || "Unable to fetch accurate GPS location."));
           return;
         }
       }
@@ -1316,7 +2555,7 @@
       localStorage.setItem('valchem_punch_date_' + activeMR, today);
 
       const mrKey = activeMR.replace(/\s+/g, '_');
-      db.ref("mr_attendance/" + mrKey + "/" + today).set({
+      db.ref(`mr_data/${activeMRKey}/attendance/${today}`).set({
         mrName: activeMR,
         status: "PUNCHED_IN",
         timeStr: timeStr,
@@ -1338,7 +2577,7 @@
     function executePunchOut(today, timeStr, lat, lng) {
       localStorage.setItem('valchem_punch_status_' + activeMR, 'INACTIVE');
       const mrKey = activeMR.replace(/\s+/g, '_');
-      db.ref("mr_attendance/" + mrKey + "/" + today).update({
+      db.ref(`mr_data/${activeMRKey}/attendance/${today}`).update({
         status: "PUNCHED_OUT",
         outTimeStr: timeStr,
         outTimestamp: Date.now(),
@@ -1381,28 +2620,83 @@
                 : `${mins < 10 ? '0' + mins : mins}m ${secs < 10 ? '0' + secs : secs}s`;
     }
 
+    let mrBeltsRef = null;
+    let mrTxRef = null;
+    let mrTargetRef = null;
+
+    function detachMRScopedListeners() {
+      if (mrBeltsRef) { mrBeltsRef.off(); mrBeltsRef = null; }
+      if (mrTxRef) { mrTxRef.off(); mrTxRef = null; }
+      if (mrTargetRef) { mrTargetRef.off(); mrTargetRef = null; }
+    }
+
+    function attachMRScopedListeners() {
+      if (!activeMRKey) return;
+      detachMRScopedListeners();
+
+      window._mrScopedBelts = {};
+      window._legacyRootBelts = {};
+
+      function syncMergedBelts() {
+        const mergedMap = { ...window._legacyRootBelts, ...window._mrScopedBelts };
+        const list = Object.values(mergedMap).filter(Boolean);
+        if (list.length > 0) {
+          window.currentBelts = list;
+        }
+        renderBeltDropdown();
+        checkSelectedDayStatus();
+        if (document.getElementById("active-belt-dropdown").value) {
+          loadBeltDoctors();
+        }
+      }
+
+      mrBeltsRef = db.ref(`mr_data/${activeMRKey}/belts`);
+      mrBeltsRef.on("value", snapshot => {
+        window._mrScopedBelts = snapshot.val() || {};
+        syncMergedBelts();
+      });
+
+      // Also read existing legacy `belts/` node so previously created routes never disappear
+      window._legacyBeltsRef = db.ref("belts");
+      window._legacyBeltsRef.on("value", snapshot => {
+        window._legacyRootBelts = snapshot.val() || {};
+        syncMergedBelts();
+      });
+
+      mrTxRef = db.ref(`mr_data/${activeMRKey}/transactions`);
+      mrTxRef.on("value", snapshot => {
+        const val = snapshot.val();
+        window.allTransactions = val ? Object.values(val) : [];
+        if (document.getElementById("active-belt-dropdown").value) {
+          loadBeltDoctors();
+        }
+        if (document.getElementById("performance-modal-dialog").style.display === "flex") {
+          renderPerformanceStats();
+        }
+        if (document.getElementById("target-modal-dialog").style.display === "flex") {
+          renderTargetStats();
+        }
+      });
+
+      const currentMonth = getCurrentMonthString();
+      mrTargetRef = db.ref(`mr_data/${activeMRKey}/targets/${currentMonth}`);
+      mrTargetRef.on("value", snapshot => {
+        const val = snapshot.val();
+        currentMRTarget = val || { pobTarget: 50000, callsTarget: 150 };
+        if (document.getElementById("target-modal-dialog").style.display === "flex") {
+          renderTargetStats();
+        }
+      });
+    }
+
     function listenToMasterData() {
       db.ref("staff").on("value", snapshot => {
         const val = snapshot.val();
         staffDataCache = val ? Object.values(val) : [
-          { name: "Rahul Sharma", pin: "1234" },
-          { name: "Amit Verma", pin: "1234" }
+          { name: "Rahul Sharma", loginId: "rahul", pin: "1234" },
+          { name: "Amit Verma", loginId: "amit", pin: "1234" }
         ];
-        
-        if (staffDataCache[0] && !document.getElementById("login-staff-select").value) {
-          document.getElementById("login-staff-select").value = staffDataCache[0].name;
-          document.getElementById("login-staff-label").innerText = staffDataCache[0].name;
-        }
-
         checkExistingLoginSession();
-      });
-
-      db.ref("belts").on("value", snapshot => {
-        const val = snapshot.val();
-        window.currentBelts = val ? Object.values(val) : [];
-        renderBeltDropdown();
-        checkSelectedDayStatus();
-        loadBeltDoctors();
       });
 
       db.ref("products").on("value", snapshot => {
@@ -1418,13 +2712,127 @@
           document.getElementById("pob-item-label").innerText = window.currentProducts[0].name;
         }
       });
+    }
 
-      db.ref("transactions").on("value", snapshot => {
-        const val = snapshot.val();
-        window.allTransactions = val ? Object.values(val) : [];
-        updateMRCashDisplay();
-        loadBeltDoctors();
+    /* TARGET & TARGET REPORT FUNCTIONS */
+    function openTargetModal() {
+      if (!activeMR || !activeMRKey) return alert("Please login first.");
+      document.getElementById("target-mr-subtitle").innerText = `${activeMR} • Monthly Goal & Report`;
+      document.getElementById("target-month-label").innerText = getCurrentMonthString();
+      document.getElementById("input-monthly-pob-target").value = currentMRTarget.pobTarget || "";
+      document.getElementById("input-monthly-calls-target").value = currentMRTarget.callsTarget || "";
+      document.getElementById("target-modal-dialog").style.display = "flex";
+      renderTargetStats();
+    }
+
+    function closeTargetModal() {
+      document.getElementById("target-modal-dialog").style.display = "none";
+    }
+
+    function saveMRMonthlyTarget() {
+      if (!activeMRKey) return;
+      const pobT = parseFloat(document.getElementById("input-monthly-pob-target").value) || 0;
+      const callsT = parseInt(document.getElementById("input-monthly-calls-target").value, 10) || 0;
+      if (!pobT && !callsT) return alert("Please enter POB Target or Calls Target.");
+
+      const currentMonth = getCurrentMonthString();
+      currentMRTarget = {
+        mrName: activeMR,
+        mrKey: activeMRKey,
+        month: currentMonth,
+        pobTarget: pobT,
+        callsTarget: callsT,
+        updatedAt: Date.now()
+      };
+
+      db.ref(`mr_data/${activeMRKey}/targets/${currentMonth}`).set(currentMRTarget).then(() => {
+        renderTargetStats();
+        alert("Monthly Target saved successfully!");
       });
+    }
+
+    function computeMonthlyTargetMetrics() {
+      const myTx = window.allTransactions || [];
+      const currentMonth = getCurrentMonthString();
+      const monthTx = myTx.filter(tx => tx.dateStr && tx.dateStr.startsWith(currentMonth));
+
+      const pobAchieved = monthTx.reduce((s, x) => s + (parseFloat(x.pobAmount) || 0), 0);
+      const cashCollected = monthTx.reduce((s, x) => s + (parseFloat(x.cashReceived) || 0), 0);
+      const callsAchieved = monthTx.filter(x => x.item === "Doctor Detailing Call" || x.verifiedStatus || (parseFloat(x.pobAmount) || 0) > 0).length;
+
+      const pobTarget = parseFloat(currentMRTarget.pobTarget) || 0;
+      const callsTarget = parseInt(currentMRTarget.callsTarget, 10) || 0;
+
+      const pobPct = pobTarget > 0 ? Math.round((pobAchieved / pobTarget) * 100) : 0;
+      const callsPct = callsTarget > 0 ? Math.round((callsAchieved / callsTarget) * 100) : 0;
+
+      let overallPct = 0;
+      if (pobTarget > 0 && callsTarget > 0) overallPct = Math.round((Math.min(pobPct, 100) + Math.min(callsPct, 100)) / 2);
+      else if (pobTarget > 0) overallPct = Math.min(pobPct, 100);
+      else if (callsTarget > 0) overallPct = Math.min(callsPct, 100);
+
+      return { currentMonth, monthTx, pobAchieved, cashCollected, callsAchieved, pobTarget, callsTarget, pobPct, callsPct, overallPct };
+    }
+
+    function renderTargetStats() {
+      const m = computeMonthlyTargetMetrics();
+      document.getElementById("tgt-pob-achieved").innerText = "₹" + m.pobAchieved.toLocaleString("en-IN");
+      document.getElementById("tgt-pob-goal").innerText = `of ₹${m.pobTarget.toLocaleString("en-IN")} (${m.pobPct}%)`;
+      document.getElementById("tgt-calls-achieved").innerText = m.callsAchieved;
+      document.getElementById("tgt-calls-goal").innerText = `of ${m.callsTarget} Calls (${m.callsPct}%)`;
+      document.getElementById("tgt-overall-pct").innerText = m.overallPct + "%";
+      document.getElementById("tgt-overall-bar").style.width = m.overallPct + "%";
+    }
+
+    function generateTargetReport() {
+      if (!activeMR) return;
+      const m = computeMonthlyTargetMetrics();
+      const reportTime = formatTime12Hour(new Date());
+      const pobBalance = Math.max(0, m.pobTarget - m.pobAchieved);
+      const callsBalance = Math.max(0, m.callsTarget - m.callsAchieved);
+
+      const byDate = {};
+      m.monthTx.forEach(tx => {
+        const d = tx.dateStr || "Unknown";
+        if (!byDate[d]) byDate[d] = { calls: 0, pob: 0, cash: 0 };
+        byDate[d].calls += 1;
+        byDate[d].pob += parseFloat(tx.pobAmount) || 0;
+        byDate[d].cash += parseFloat(tx.cashReceived) || 0;
+      });
+
+      const dateKeys = Object.keys(byDate).sort().reverse();
+      const rowsHtml = dateKeys.length ? dateKeys.map(d => `
+        <tr>
+          <td><b>${dcrEscape(d)}</b></td>
+          <td>${byDate[d].calls}</td>
+          <td>₹${byDate[d].pob.toLocaleString("en-IN")}</td>
+          <td>₹${byDate[d].cash.toLocaleString("en-IN")}</td>
+        </tr>
+      `).join("") : '<tr><td colspan="4" style="text-align:center;">No records found for this month.</td></tr>';
+
+      const reportHtml = `
+        <div class="dcr-report-head">
+          <div style="font-size:20px;font-weight:900;color:#0D6E5B;">FIELD RX</div>
+          <div style="font-size:14px;font-weight:900;margin-top:3px;">MONTHLY TARGET ACHIEVEMENT REPORT</div>
+          <div style="font-size:11px;color:#64748b;margin-top:5px;">Month: ${dcrEscape(m.currentMonth)} &nbsp; | &nbsp; Generated: ${dcrEscape(reportTime)}</div>
+        </div>
+        <div style="font-size:12px;line-height:1.8;color:#0f172a;">
+          <b>MR Name:</b> ${dcrEscape(activeMR)}<br>
+          <b>Overall Achievement:</b> ${m.overallPct}% Completed
+        </div>
+        <div class="dcr-stat-grid">
+          <div class="dcr-stat"><span style="font-size:10px;color:#52736c">POB Target / Achieved</span><b>₹${m.pobAchieved.toLocaleString("en-IN")} / ₹${m.pobTarget.toLocaleString("en-IN")}</b><span style="font-size:10px;color:#b45309;">Pending: ₹${pobBalance.toLocaleString("en-IN")} (${m.pobPct}%)</span></div>
+          <div class="dcr-stat"><span style="font-size:10px;color:#52736c">Calls Target / Achieved</span><b>${m.callsAchieved} / ${m.callsTarget}</b><span style="font-size:10px;color:#0369a1;">Pending: ${callsBalance} (${m.callsPct}%)</span></div>
+          <div class="dcr-stat"><span style="font-size:10px;color:#52736c">Total Cash Collected</span><b>₹${m.cashCollected.toLocaleString("en-IN")}</b></div>
+          <div class="dcr-stat"><span style="font-size:10px;color:#52736c">Active Working Days</span><b>${dateKeys.length} Days</b></div>
+        </div>
+        <div style="font-size:12px;font-weight:900;color:#0D6E5B;margin-top:14px;">Date-wise Target Progress</div>
+        <table class="dcr-table"><thead><tr><th>Date</th><th>Entries</th><th>POB Sales</th><th>Cash</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+      `;
+
+      closeTargetModal();
+      document.getElementById("dcr-report-content").innerHTML = reportHtml;
+      document.getElementById("dcr-overlay").style.display = "flex";
     }
 
     async function captureDoctorGPS() {
@@ -1442,8 +2850,57 @@
         capturedDocLat = null;
         capturedDocLng = null;
         statusEl.innerText = "GPS not locked: " + (e.message || "Try again outdoors.");
-        alert("Doctor location capture नहीं हुई: " + (e.message || "Please try again."));
+        alert("Failed to capture doctor GPS location: " + (e.message || "Please try again."));
       }
+    }
+
+    function openMyRoutes() {
+      const options = [
+        { value: "create", label: "Create New Route", subtext: "Add a new route to your 12-Day Tour Plan", icon: "fa-solid fa-plus" },
+        { value: "swap", label: "Swap Routes", subtext: "Exchange tour days between two routes", icon: "fa-solid fa-repeat" }
+      ];
+      openSheetPicker("My Routes", options, "", action => {
+        if (action === "swap") openSimpleRouteSwap();
+        else {
+          openSideDrawer();
+          setTimeout(() => document.getElementById("new-belt-name").focus(), 300);
+        }
+      });
+    }
+
+    function openHomeEntry(mode = "both") {
+      const beltId = document.getElementById("active-belt-dropdown").value;
+      if (!beltId) {
+        openBeltPicker(selectedBelt => {
+          if (selectedBelt) openHomeEntry(mode);
+        }, "Select Day Route for Cash / POB");
+        return;
+      }
+      const belt = (window.currentBelts || []).find(b => b.id === beltId);
+      if (!belt || !Array.isArray(belt.doctors) || !belt.doctors.length) {
+        return showDesignerAlert("No Doctors Found", "No doctors found in this route. Please add doctors using 'Add Doctor'.", "fa-solid fa-user-doctor");
+      }
+      const pickerTitle = mode === "pob"
+        ? "Select Doctor for POB"
+        : mode === "cash"
+          ? "Select Doctor for Cash Entry"
+          : "Select Doctor for Cash / POB";
+      const items = belt.doctors.map((d, i) => ({
+        value: String(i),
+        label: d.name,
+        subtext: d.area || "Field Clinic",
+        icon: "fa-solid fa-user-doctor"
+      }));
+      openSheetPicker(pickerTitle, items, "", value => {
+        const d = belt.doctors[Number(value)];
+        if (d) openPOBBox(d.name, d.lat, d.lng, d.area, d.callCompletedTime || "", d.lastCallTimestamp || 0, mode);
+      });
+    }
+
+    function viewDoctorLocation(lat, lng, doctorName) {
+      if (!Number.isFinite(lat) || !Number.isFinite(lng) || (!lat && !lng)) return alert("GPS location is not saved for this doctor.");
+      const url = "https://www.google.com/maps?q=" + encodeURIComponent(lat + "," + lng);
+      window.open(url, "_blank");
     }
 
     function createNewBelt() {
@@ -1453,7 +2910,7 @@
       if (!name) return alert("Please enter belt name!");
       
       const id = "belt_" + Date.now();
-      db.ref("belts/" + id).set({ 
+      db.ref(`mr_data/${activeMRKey}/belts/${id}`).set({ 
         id, 
         name, 
         day, 
@@ -1461,7 +2918,7 @@
       });
 
       document.getElementById("new-belt-name").value = "";
-      alert(`New Belt created for ${day}!`);
+      alert(`New Route created for ${day}!`);
       closeSideDrawer();
     }
 
@@ -1470,25 +2927,41 @@
       const hiddenInput = document.getElementById("active-belt-dropdown");
       const currentSelected = hiddenInput.value;
 
-      if (belts.length > 0) {
-        const found = belts.find(b => b.id === currentSelected) || belts[0];
-        hiddenInput.value = found.id;
-        document.getElementById("active-belt-label").innerText = `${found.name} (${found.day})`;
-      } else {
-        hiddenInput.value = "";
-        document.getElementById("active-belt-label").innerText = "No Belts Available";
+      // Only update label if user has already selected a route; keep empty by default
+      if (currentSelected) {
+        const found = belts.find(b => b.id === currentSelected);
+        if (found) {
+          document.getElementById("active-belt-label").innerText = `${String(found.day || "").toUpperCase()} · ${found.name}`;
+        } else {
+          hiddenInput.value = "";
+          document.getElementById("active-belt-label").innerText = "-";
+          document.getElementById("route-doctors-section").style.display = "none";
+        }
       }
+
+      const homeMr = document.getElementById("home-mr-name");
+      if (homeMr) homeMr.innerText = activeMR || "MR";
+      const dateLabel = document.getElementById("home-date-label");
+      if (dateLabel) dateLabel.innerText = new Date().toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
     }
 
     function saveDoctorToBelt() {
       const beltId = document.getElementById("active-belt-dropdown").value;
-      const name = document.getElementById("doc-name").value.trim();
+      if (!beltId) {
+        closeSideDrawer();
+        alert("Please select a route first.");
+        openBeltPicker();
+        return;
+      }
+      const rawName = document.getElementById("doc-name").value.trim().replace(/^dr\.?\s*/i, "");
       const area = document.getElementById("doc-area").value.trim();
       const mobile = document.getElementById("doc-mobile").value.trim();
+      const address = (document.getElementById("doc-address") ? document.getElementById("doc-address").value.trim() : "");
       const landmark = document.getElementById("doc-landmark").value.trim();
-      if (!beltId || !name || !area) return alert("Enter doctor name and area!");
+      if (!rawName || !area) return showDesignerAlert("Missing Details", "Please enter Doctor Name and Area!", "fa-solid fa-triangle-exclamation");
+      const name = "Dr. " + rawName;
       if (!Number.isFinite(capturedDocLat) || !Number.isFinite(capturedDocLng)) {
-        return alert("पहले 'Capture GPS' दबाकर डॉक्टर की सही clinic location lock करें। GPS के बिना doctor save नहीं होगा।");
+        return showDesignerAlert("GPS Not Locked", "Please tap 'Lock GPS' first to capture the doctor's clinic location.", "fa-solid fa-location-crosshairs");
       }
 
       const belts = window.currentBelts || [];
@@ -1501,31 +2974,33 @@
 
       b.doctors.push({
         id: "doc_" + Date.now(),
-        name, area, mobile, landmark,
+        name, area, mobile, address, landmark,
         lat: docLat,
         lng: docLng,
         callCompletedTime: null,
         lastCallDate: null
       });
 
-      db.ref("belts/" + beltId).set(b);
+      db.ref(`mr_data/${activeMRKey}/belts/${beltId}`).set(b); if (window._legacyRootBelts && window._legacyRootBelts[beltId]) db.ref(`belts/${beltId}`).set(b);
 
       sendOwnerNotification(
         "New Doctor Added",
-        `${activeMR} added Dr. ${name} (${area}) to route`,
+        `${activeMR} added ${name} (${area}) to route`,
         "doctor_add",
         "blue",
-        { doctor: name, area: area, lat: docLat, lng: docLng }
+        { doctor: name, area: area, address: address, lat: docLat, lng: docLng }
       );
 
-      alert(`${name} registered successfully!`);
+      showDesignerAlert("Doctor Added!", `${name} registered successfully under ${area}.`, "fa-solid fa-circle-check");
       document.getElementById("doc-name").value = "";
       document.getElementById("doc-area").value = "";
       document.getElementById("doc-mobile").value = "";
+      if (document.getElementById("doc-address")) document.getElementById("doc-address").value = "";
       document.getElementById("doc-landmark").value = "";
       capturedDocLat = null; capturedDocLng = null;
       document.getElementById("gps-status-indicator").innerText = "GPS Status: Not locked";
-      closeSideDrawer();
+      closeAddDoctorModal();
+      loadBeltDoctors();
     }
 
     async function updateDoctorLocationLive(beltId, docOriginalIdx, docName) {
@@ -1544,7 +3019,7 @@
         b.doctors[docOriginalIdx].lat = newLat;
         b.doctors[docOriginalIdx].lng = newLng;
 
-        db.ref("belts/" + beltId).set(b).then(() => {
+        if (window._legacyRootBelts && window._legacyRootBelts[beltId]) db.ref(`belts/${beltId}`).set(b); db.ref(`mr_data/${activeMRKey}/belts/${beltId}`).set(b).then(() => {
           sendOwnerNotification(
             "Doctor Location Updated",
             `${activeMR} updated location for Dr. ${docName}`,
@@ -1557,20 +3032,28 @@
           loadBeltDoctors();
         });
       } catch (e) {
-        alert("Doctor location update नहीं हुई: " + (e.message || "Please check GPS settings and retry."));
+        alert("Failed to update doctor location: " + (e.message || "Please check GPS settings and retry."));
       }
     }
 
     function loadBeltDoctors() {
       const beltId = document.getElementById("active-belt-dropdown").value;
+      const sectionEl = document.getElementById("route-doctors-section");
+      if (!beltId) {
+        if (sectionEl) sectionEl.style.display = "none";
+        return;
+      }
+      if (sectionEl) sectionEl.style.display = "block";
+
       const belts = window.currentBelts || [];
       const b = belts.find(x => x.id === beltId);
       const container = document.getElementById("belt-doctors-list");
       const today = getTodayDateString();
 
       if (!b || !b.doctors || b.doctors.length === 0) {
-        container.innerHTML = `<p style="font-size:11.5px; color:#64748b; text-align:center; padding:16px; background:#fff; border-radius:10px; border:1.5px solid #cbd5e1;">No doctors found in this belt.</p>`;
+        container.innerHTML = `<p style="font-size:12px; color:#64748b; text-align:center; padding:18px; background:#fff; border-radius:16px; border:1px solid #e2e8f0;">No doctors found in this route. Open 'My Routes' to add doctors.</p>`;
         document.getElementById("cnt-belt-docs").innerText = "0 Calls";
+        document.getElementById("home-call-count").innerText = "0";
         return;
       }
 
@@ -1583,45 +3066,84 @@
       indexedDocs.sort((x, y) => Number(x.isTodayDone) - Number(y.isTodayDone));
 
       const pendingCount = indexedDocs.filter(d => !d.isTodayDone).length;
+      const completedCount = indexedDocs.length - pendingCount;
+
       document.getElementById("cnt-belt-docs").innerText = `${pendingCount} Left / ${indexedDocs.length} Total`;
+      document.getElementById("home-call-count").innerText = `${completedCount} / ${indexedDocs.length}`;
+
+      const allTxToday = (window.allTransactions || []).filter(tx => tx && tx.dateStr === today && tx.mrName === activeMR);
 
       container.innerHTML = indexedDocs.map((d, displayIdx) => {
-        const seqNumber = displayIdx + 1;
+        const docTx = allTxToday.filter(tx => String(tx.doctor || "").trim().toLowerCase() === String(d.name || "").trim().toLowerCase());
+        const docPobTotal = docTx.reduce((s, tx) => s + (parseFloat(tx.pobAmount) || 0), 0);
+        const docCashTotal = docTx.reduce((s, tx) => s + (parseFloat(tx.cashReceived) || 0), 0);
+        const verifiedTx = docTx.find(tx => tx.isVerified === true || Number.isFinite(Number(tx.distanceMeters)));
+        const distMeters = verifiedTx && Number.isFinite(Number(verifiedTx.distanceMeters)) ? Math.round(Number(verifiedTx.distanceMeters)) : null;
+
+        // Clean any duplicate dots like "Dr.. Baghel" or "Dr. . SK" -> "Dr. Baghel", "Dr. SK"
+        const rawDocName = String(d.name || "").trim()
+          .replace(/\.+/g, ".")
+          .replace(/^dr(?:\s*\.)+\s*/i, "Dr. ");
+        const formattedDocName = rawDocName.replace(/\b\w+/g, w => {
+          if (/^dr$/i.test(w)) return "Dr";
+          if (w.length <= 2) return w.toUpperCase();
+          return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+        });
+        const cleanParts = rawDocName.replace(/^dr\.?\s*/i, "").replace(/[^a-zA-Z0-9\s]/g, "").trim().split(/\s+/).filter(Boolean);
+        const initials = cleanParts.slice(0, 2).map(p => p[0] || "").join("").toUpperCase() || "DR";
+        const cleanLandmark = d.landmark ? String(d.landmark).trim().replace(/^near\s+/i, "") : "";
+        const locationLine = [d.area, d.address, cleanLandmark ? `Near ${cleanLandmark}` : ""].filter(Boolean).join(" • ");
 
         return `
           <div class="doctor-item ${d.isTodayDone ? 'visit-completed' : 'pending-card'}" id="doc-card-${d.originalIndex}">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
-              <div>
-                <div class="doctor-name-text">
-                  <span class="seq-badge" style="background:${d.isTodayDone ? '#059669' : '#0f172a'};">${seqNumber}</span>
-                  ${d.name}
-                  <button class="btn-pin-loc" onclick="updateDoctorLocationLive('${beltId}', ${d.originalIndex}, '${d.name}')" title="Set/Pin Doctor GPS Location">
-                    <i class="fa-solid fa-plus"></i>
-                  </button>
-                </div>
-                <div style="font-size:11px; font-weight:600; color:#475569; margin-top:3px;">
-                  <i class="fa-solid fa-location-dot" style="color:#0284c7;"></i> ${d.area} ${d.landmark ? '(' + d.landmark + ')' : ''}
+            <div class="doc-card-top">
+              <div style="display:flex; align-items:flex-start; gap:10px; min-width:0; flex:1;">
+                <div class="doc-avatar-badge">${initials}</div>
+                <div style="min-width:0; flex:1;">
+                  <div class="doc-card-title">${formattedDocName}</div>
+                  <div class="doc-card-sub">
+                    <i class="fa-solid fa-location-dot" style="color:#0284c7; margin-right:3px;"></i>${locationLine || "Field Clinic"}
+                  </div>
+                  <div class="doc-card-meta">
+                    <span><i class="fa-regular fa-user" style="color:#0D6E5B;"></i> MR: <b style="color:#1e293b;">${activeMR}</b></span>
+                    <span style="color:#cbd5e1;">•</span>
+                    <span><i class="fa-regular fa-calendar" style="color:#64748b;"></i> ${today}</span>
+                  </div>
                 </div>
               </div>
               
-              <span style="font-size:10.5px; font-weight:800; color:${d.isTodayDone ? '#047857' : '#1e40af'}; background:${d.isTodayDone ? '#dcfce7' : '#dbeafe'}; padding:2.5px 7px; border-radius:5px; border:1px solid ${d.isTodayDone ? '#86efac' : '#93c5fd'};">
-                ${d.isTodayDone ? '<i class="fa-solid fa-check"></i> ' + d.callCompletedTime : 'Pending'}
+              <span class="doc-time-pill ${d.isTodayDone ? '' : 'pending'}">
+                ${d.isTodayDone ? '<i class="fa-solid fa-check"></i> ' + d.callCompletedTime : '<i class="fa-regular fa-clock"></i> Pending'}
               </span>
             </div>
 
-            <div style="margin-top:9px; display:flex; gap:6px;">
-              ${!d.isTodayDone ? `
-                <button class="btn-main" style="flex:1; background:#94a3b8; border-color:#64748b; color:white; cursor:not-allowed;" disabled>
-                  <i class="fa-solid fa-location-crosshairs"></i> Auto Check-In (50m / 2m)
-                </button>
-              ` : `
-                <button class="btn-main" style="flex:1; background:#e2e8f0; border-color:#cbd5e1; color:#64748b; cursor:not-allowed;" disabled>
-                  <i class="fa-solid fa-lock"></i> Call Locked
-                </button>
-              `}
+            <div class="doc-badges-row">
+              <button type="button" class="doc-pill-pob" onclick="openPOBBox('${d.name}', ${d.lat}, ${d.lng}, '${d.area}', '${d.callCompletedTime || ''}', ${d.lastCallTimestamp || 0}, 'pob')">
+                <i class="fa-solid fa-cart-shopping"></i> ${docPobTotal > 0 ? 'POB: ₹' + docPobTotal.toLocaleString('en-IN') : '+ Add POB'}
+              </button>
 
-              <button class="btn-main btn-green" style="flex:1; cursor:pointer;" onclick="openPOBBox('${d.name}', ${d.lat}, ${d.lng}, '${d.area}', '${d.callCompletedTime || ''}', ${d.lastCallTimestamp || 0})">
-                <i class="fa-solid fa-receipt"></i> Manual POB/Cash
+              <button type="button" class="doc-pill-cash" onclick="openPOBBox('${d.name}', ${d.lat}, ${d.lng}, '${d.area}', '${d.callCompletedTime || ''}', ${d.lastCallTimestamp || 0}, 'cash')">
+                <i class="fa-solid fa-indian-rupee-sign"></i> ${docCashTotal > 0 ? 'Cash: ₹' + docCashTotal.toLocaleString('en-IN') : '+ Add Cash'}
+              </button>
+
+              ${distMeters !== null ? `
+                <span class="doc-pill-verified">
+                  <i class="fa-solid fa-circle-check"></i> Verified (${distMeters}m)
+                </span>
+              ` : (d.isTodayDone ? `
+                <span class="doc-pill-detailing">Regular Call</span>
+              ` : '')}
+            </div>
+
+            <div class="doc-card-footer">
+              <button type="button" class="doc-foot-left" onclick="updateDoctorLocationLive('${beltId}', ${d.originalIndex}, '${d.name}')" title="Set / Update Doctor GPS Location">
+                <i class="fa-solid fa-location-crosshairs" style="color:#0D6E5B; flex-shrink:0;"></i>
+                <span style="color:#0D6E5B; font-weight:800; white-space:nowrap;">Set GPS Location</span>
+              </button>
+
+              <button type="button" class="doc-foot-right" onclick="viewDoctorLocation(${Number(d.lat)||0}, ${Number(d.lng)||0}, '${d.name}')">
+                <i class="fa-solid fa-map-location-dot" style="flex-shrink:0;"></i>
+                <span style="white-space:nowrap;">View on Maps</span>
               </button>
             </div>
           </div>
@@ -1642,11 +3164,12 @@
       b.doctors[origIdx].callCompletedTime = timeStr;
       b.doctors[origIdx].lastCallDate = today;
       b.doctors[origIdx].lastCallTimestamp = callTimestamp;
-      db.ref("belts/" + beltId).set(b);
+      db.ref(`mr_data/${activeMRKey}/belts/${beltId}`).set(b); if (window._legacyRootBelts && window._legacyRootBelts[beltId]) db.ref(`belts/${beltId}`).set(b);
 
       const txId = "tx_" + Date.now();
-      db.ref("transactions/" + txId).set({
+      db.ref(`mr_data/${activeMRKey}/transactions/${txId}`).set({
         mrName: activeMR,
+        mrKey: activeMRKey,
         doctor: name,
         area: area,
         lat: Number.isFinite(actualLat) ? actualLat : null,
@@ -1675,8 +3198,7 @@
       loadBeltDoctors();
     }
 
-    function openPOBBox(name, lat, lng, area, completedTimeStr, callTimestamp) {
-      if (!punchedIn) return alert("Please Punch-In first from top bar!");
+    function openPOBBox(name, lat, lng, area, completedTimeStr, callTimestamp, entryMode = "both") {
 
       selectedDoctorForPOB = name;
       selectedDoctorLocation = {
@@ -1687,8 +3209,13 @@
         lastCallTimestamp: callTimestamp || 0
       };
 
+      currentEntryMode = entryMode || "both";
       document.getElementById("selected-doc-display").innerText = name;
-      document.getElementById("selected-doc-subline").innerText = area || 'Field Clinic';
+      document.getElementById("selected-doc-subline").innerText = (area || 'Field Clinic') + (currentEntryMode === "pob" ? " · POB Entry" : currentEntryMode === "cash" ? " · Cash Entry" : " · POB & Cash");
+      document.getElementById("pob-order-section").style.display = currentEntryMode === "cash" ? "none" : "block";
+      document.getElementById("pob-amount-wrap").style.display = currentEntryMode === "cash" ? "none" : "block";
+      document.getElementById("cash-amount-wrap").style.display = currentEntryMode === "pob" ? "none" : "block";
+      document.getElementById("pob-submit-button").innerHTML = currentEntryMode === "pob" ? '<i class="fa-solid fa-check"></i> Submit POB' : currentEntryMode === "cash" ? '<i class="fa-solid fa-check"></i> Submit Cash' : '<i class="fa-solid fa-check"></i> Submit POB & Cash';
 
       currentPOBItemsList = [];
       renderPOBItemsList();
@@ -1704,8 +3231,8 @@
     }
 
     function confirmPOBAndCash() {
-      const pobAmount = parseFloat(document.getElementById("pob-total-amount").value) || 0;
-      const cashReceived = parseFloat(document.getElementById("pob-cash-received").value) || 0;
+      const pobAmount = currentEntryMode === "cash" ? 0 : (parseFloat(document.getElementById("pob-total-amount").value) || 0);
+      const cashReceived = currentEntryMode === "pob" ? 0 : (parseFloat(document.getElementById("pob-cash-received").value) || 0);
       
       if (!pobAmount && !cashReceived) return alert("Please add at least one product POB or enter Cash Received!");
 
@@ -1730,8 +3257,9 @@
         : "Direct POB";
 
       const txId = "tx_" + Date.now();
-      db.ref("transactions/" + txId).set({
+      db.ref(`mr_data/${activeMRKey}/transactions/${txId}`).set({
         mrName: activeMR,
+        mrKey: activeMRKey,
         doctor: selectedDoctorForPOB,
         area: selectedDoctorLocation.area,
         lat: selectedDoctorLocation.lat,
@@ -1765,29 +3293,275 @@
         );
       }
 
-      alert("POB & Cash recorded successfully!");
+      alert(currentEntryMode === "pob" ? "POB recorded successfully!" : currentEntryMode === "cash" ? "Cash recorded successfully!" : "POB & Cash recorded successfully!");
       closePOBBox();
     }
 
-    function updateMRCashDisplay() {
+    /* PERFORMANCE TRACKER MODAL FUNCTIONS */
+    function openPerformanceModal() {
+      if (!activeMR) return alert("Please login first.");
+      document.getElementById("perf-mr-subtitle").innerText = `${activeMR} • Sales, POB & Cash Tracker`;
+      document.getElementById("performance-modal-dialog").style.display = "flex";
+      renderPerformanceStats();
+    }
+
+    function closePerformanceModal() {
+      document.getElementById("performance-modal-dialog").style.display = "none";
+    }
+
+    function switchPerfTab(tab) {
+      currentPerfTab = tab;
+      document.getElementById("tab-perf-week").classList.toggle("active", tab === "week");
+      document.getElementById("tab-perf-month").classList.toggle("active", tab === "month");
+      renderPerformanceStats();
+    }
+
+    function renderPerformanceStats() {
       const all = window.allTransactions || [];
       const myTx = all.filter(x => x.mrName === activeMR);
-      const today = getTodayDateString();
+      const now = new Date();
       const currentMonth = getCurrentMonthString();
+      const sevenDaysAgo = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6).toISOString().split('T')[0];
 
-      const todayTotal = myTx.filter(x => x.dateStr === today).reduce((s, x) => s + (parseFloat(x.cashReceived) || 0), 0);
-      const monthTotal = myTx.filter(x => x.dateStr && x.dateStr.startsWith(currentMonth)).reduce((s, x) => s + (parseFloat(x.cashReceived) || 0), 0);
+      const filtered = myTx.filter(tx => {
+        if (!tx.dateStr) return false;
+        if (currentPerfTab === "week") return tx.dateStr >= sevenDaysAgo;
+        return tx.dateStr.startsWith(currentMonth);
+      });
 
-      document.getElementById("mr-cash-today").innerText = "₹" + todayTotal.toLocaleString('en-IN');
-      document.getElementById("mr-cash-month").innerText = "₹" + monthTotal.toLocaleString('en-IN');
+      const totalPob = filtered.reduce((s, x) => s + (parseFloat(x.pobAmount) || 0), 0);
+      const totalCash = filtered.reduce((s, x) => s + (parseFloat(x.cashReceived) || 0), 0);
+      const totalCalls = filtered.filter(x => x.item === "Doctor Detailing Call" || x.verifiedStatus || (parseFloat(x.pobAmount) || 0) > 0).length;
+      const prodCalls = filtered.filter(x => (parseFloat(x.pobAmount) || 0) > 0).length;
+
+      document.getElementById("perf-val-pob").innerText = "₹" + totalPob.toLocaleString("en-IN");
+      document.getElementById("perf-val-cash").innerText = "₹" + totalCash.toLocaleString("en-IN");
+      document.getElementById("perf-val-calls").innerText = totalCalls;
+      document.getElementById("perf-val-prod").innerText = prodCalls;
+
+      const listEl = document.getElementById("perf-recent-list");
+      const sorted = [...filtered].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+      if (!sorted.length) {
+        listEl.innerHTML = `<div style="font-size:11.5px; color:#64748b; text-align:center; padding:14px; background:#f8fafc; border-radius:12px;">No records found for this period.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = sorted.slice(0, 25).map(tx => {
+        const pob = parseFloat(tx.pobAmount) || 0;
+        const cash = parseFloat(tx.cashReceived) || 0;
+        const rawDoc = String(tx.doctor || "Doctor").trim();
+        const cleanDoc = rawDoc.replace(/\b\w+/g, w => {
+          if (/^dr\.?$/i.test(w)) return "Dr.";
+          if (w.length <= 2) return w.toUpperCase();
+          return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+        });
+
+        // Build individual product chips from itemsDetail array or comma-separated summary string
+        let itemChipsHtml = "";
+        if (Array.isArray(tx.itemsDetail) && tx.itemsDetail.length > 0) {
+          itemChipsHtml = tx.itemsDetail.map(it =>
+            `<span class="perf-item-chip"><i class="fa-solid fa-capsules" style="color:#0D6E5B; margin-right:3px;"></i>${it.qty} × ${it.product} (₹${(parseFloat(it.amount)||0).toLocaleString("en-IN")})</span>`
+          ).join("");
+        } else if (tx.item && tx.item !== "Doctor Detailing Call" && tx.item !== "Direct POB") {
+          const parts = String(tx.item).split(",").map(s => s.trim()).filter(Boolean);
+          itemChipsHtml = parts.map(p =>
+            `<span class="perf-item-chip"><i class="fa-solid fa-capsules" style="color:#0D6E5B; margin-right:3px;"></i>${p}</span>`
+          ).join("");
+        }
+
+        return `
+          <div class="perf-entry-card">
+            <div class="perf-entry-head">
+              <span class="perf-entry-doc">${cleanDoc}</span>
+              <span class="perf-entry-date"><i class="fa-regular fa-calendar" style="margin-right:3px;"></i>${tx.dateStr}${tx.callTime ? ' • ' + tx.callTime : ''}</span>
+            </div>
+
+            <div class="perf-entry-amounts">
+              ${pob > 0 ? `<span class="perf-amt-pob"><i class="fa-solid fa-cart-shopping" style="margin-right:4px;"></i>POB: ₹${pob.toLocaleString("en-IN")}</span>` : ""}
+              ${cash > 0 ? `<span class="perf-amt-cash"><i class="fa-solid fa-indian-rupee-sign" style="margin-right:3px;"></i>Cash: ₹${cash.toLocaleString("en-IN")}</span>` : ""}
+              ${pob === 0 && cash === 0 ? `<span class="perf-amt-visit"><i class="fa-solid fa-circle-check" style="margin-right:4px;"></i>Detailing Visit</span>` : ""}
+            </div>
+
+            ${itemChipsHtml ? `<div class="perf-items-chips">${itemChipsHtml}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    /* DCR REPORT FUNCTIONS */
+    function dcrEscape(value) {
+      return String(value == null ? "" : value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+    }
+
+    function closeDCR() {
+      document.getElementById("dcr-overlay").style.display = "none";
+    }
+
+    function closeDCRIfBackdrop(event) {
+      if (event && event.target && event.target.id === "dcr-overlay") closeDCR();
+    }
+
+    async function createDailyDCR() {
+      if (!activeMR) return alert("Please login to FieldRx first.");
+      const btn = document.getElementById("btn-create-dcr");
+      const oldHTML = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<div class="tile-svg-wrap"><i class="fa-solid fa-spinner fa-spin" style="font-size:26px;color:#6d28d9;"></i></div><span class="tile-label">Loading...</span>';
+
+      try {
+        const today = getTodayDateString();
+        const mrKey = activeMR.replace(/\s+/g, "_");
+        const attendancePath = `mr_data/${activeMRKey}/attendance/${today}`;
+        const attendanceRef = db.ref(attendancePath);
+        const txQuery = db.ref(`mr_data/${activeMRKey}/transactions`);
+        const results = await Promise.all([attendanceRef.once("value"), txQuery.once("value")]);
+        const attendance = results[0].val() || {};
+        const allMrTx = results[1].val() || {};
+        const todaysTx = Object.values(allMrTx).filter(tx => tx && tx.dateStr === today);
+
+        const beltId = document.getElementById("active-belt-dropdown").value;
+        const belt = (window.currentBelts || []).find(x => x.id === beltId) || null;
+        const routeName = belt ? belt.name : "Route not selected";
+        const routeDoctors = belt && Array.isArray(belt.doctors) ? belt.doctors : [];
+        const callTx = todaysTx.filter(tx => tx.item === "Doctor Detailing Call" || tx.verifiedStatus || tx.isVerified !== undefined);
+        const pobTx = todaysTx.filter(tx => (Number(tx.pobAmount) || 0) > 0 || (Number(tx.cashReceived) || 0) > 0);
+
+        const doctorMap = new Map();
+        function ensureDoctor(name, area) {
+          const key = String(name || "Unknown Doctor");
+          if (!doctorMap.has(key)) doctorMap.set(key, {name:key, area:area || "", callTime:"—", status:"Not marked", pob:0, cash:0, items:[]});
+          const item = doctorMap.get(key);
+          if (!item.area && area) item.area = area;
+          return item;
+        }
+
+        routeDoctors.forEach(doc => {
+          const row = ensureDoctor(doc.name, doc.area);
+          if (doc.lastCallDate === today && doc.callCompletedTime) {
+            row.callTime = doc.callCompletedTime;
+            row.status = "Visit completed";
+          }
+        });
+        callTx.forEach(tx => {
+          const row = ensureDoctor(tx.doctor, tx.area);
+          row.callTime = tx.callTime || row.callTime;
+          const verification = tx.verifiedStatus || (tx.isVerified === true ? "VERIFIED" : tx.isVerified === false ? "DEVIATED" : "Visit completed");
+          const distanceText = Number.isFinite(Number(tx.distanceMeters)) ? ` · ${Math.round(Number(tx.distanceMeters))}m` : "";
+          row.status = verification + distanceText;
+        });
+        pobTx.forEach(tx => {
+          const row = ensureDoctor(tx.doctor, tx.area);
+          row.pob += Number(tx.pobAmount) || 0;
+          row.cash += Number(tx.cashReceived) || 0;
+          if (tx.item && tx.item !== "Doctor Detailing Call") row.items.push(tx.item);
+        });
+
+        const rows = Array.from(doctorMap.values()).sort((a,b) => {
+          const aDone = a.status !== "Not marked", bDone = b.status !== "Not marked";
+          return Number(bDone) - Number(aDone) || a.name.localeCompare(b.name);
+        });
+        const completed = rows.filter(r => r.status !== "Not marked").length;
+        const totalPob = todaysTx.reduce((sum,tx) => sum + (Number(tx.pobAmount) || 0), 0);
+        const totalCash = todaysTx.reduce((sum,tx) => sum + (Number(tx.cashReceived) || 0), 0);
+        const reportTime = formatTime12Hour(new Date());
+
+        const tableRows = rows.length ? rows.map(row => `
+          <tr>
+            <td><b>${dcrEscape(row.name)}</b><br><span style="color:#64748b">${dcrEscape(row.area)}</span></td>
+            <td>${dcrEscape(row.callTime)}</td>
+            <td>${dcrEscape(row.status)}</td>
+            <td>₹${row.pob.toLocaleString("en-IN")}</td>
+            <td>₹${row.cash.toLocaleString("en-IN")}</td>
+          </tr>`).join("") : '<tr><td colspan="5" style="text-align:center">No doctor records found for today.</td></tr>';
+
+        const reportHtml = `
+          <div class="dcr-report-head">
+            <div style="font-size:20px;font-weight:900;color:#0D6E5B;">FIELD RX</div>
+            <div style="font-size:14px;font-weight:900;margin-top:3px;">DAILY CALL REPORT (DCR)</div>
+            <div style="font-size:11px;color:#64748b;margin-top:5px;">Date: ${dcrEscape(today)} &nbsp; | &nbsp; Generated: ${dcrEscape(reportTime)}</div>
+          </div>
+          <div style="font-size:12px;line-height:1.8;color:#0f172a;">
+            <b>MR Name:</b> ${dcrEscape(activeMR)}<br>
+            <b>Today's Route:</b> ${dcrEscape(routeName)}<br>
+            <b>Punch In:</b> ${dcrEscape(attendance.timeStr || "Not recorded")} &nbsp; <b>Punch Out:</b> ${dcrEscape(attendance.outTimeStr || "Not recorded")}
+          </div>
+          <div class="dcr-stat-grid">
+            <div class="dcr-stat"><span style="font-size:10px;color:#52736c">Doctors in report</span><b>${rows.length}</b></div>
+            <div class="dcr-stat"><span style="font-size:10px;color:#52736c">Visits completed</span><b>${completed}</b></div>
+            <div class="dcr-stat"><span style="font-size:10px;color:#52736c">Total POB</span><b>₹${totalPob.toLocaleString("en-IN")}</b></div>
+            <div class="dcr-stat"><span style="font-size:10px;color:#52736c">Cash received</span><b>₹${totalCash.toLocaleString("en-IN")}</b></div>
+          </div>
+          <div style="font-size:12px;font-weight:900;color:#0D6E5B;margin-top:14px;">Doctor-wise Daily Activity</div>
+          <table class="dcr-table"><thead><tr><th>Doctor / Area</th><th>Visit Time</th><th>Status</th><th>POB</th><th>Cash</th></tr></thead><tbody>${tableRows}</tbody></table>
+          <div style="font-size:9px;color:#64748b;margin-top:12px;">Report generated from existing Field Rx attendance and transaction records.</div>
+        `;
+        document.getElementById("dcr-report-content").innerHTML = reportHtml;
+
+        const submission = {
+          mrName: activeMR,
+          mrKey: mrKey,
+          dateStr: today,
+          routeId: belt ? belt.id : "",
+          routeName: routeName,
+          generatedAt: Date.now(),
+          doctorCount: rows.length,
+          completedVisits: completed,
+          totalPob: totalPob,
+          totalCash: totalCash,
+          reportSource: "existing_transactions_and_attendance"
+        };
+        await db.ref(`mr_data/${activeMRKey}/dcr_submissions/${today}`).set(submission);
+        sendOwnerNotification(
+          "Daily DCR Created",
+          `${activeMR} created the Daily Call Report for ${today}. ${completed} visits recorded.`,
+          "dcr_created",
+          "green",
+          { dateStr: today, routeName: routeName, completedVisits: completed, totalPob: totalPob, totalCash: totalCash }
+        );
+        document.getElementById("dcr-overlay").style.display = "flex";
+      } catch (err) {
+        console.error("DCR creation error:", err);
+        alert("Unable to generate DCR. Please check your internet connection and try again.\n" + (err && err.message ? err.message : "Unknown error"));
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = oldHTML;
+      }
     }
 
     window.addEventListener("DOMContentLoaded", () => {
-      if (staffDataCache[0]) {
-        document.getElementById("login-staff-select").value = staffDataCache[0].name;
-        document.getElementById("login-staff-label").innerText = staffDataCache[0].name;
+      setDailyMotivationalQuote();
+      checkExistingLoginSession();
+      try {
+        listenToMasterData();
+      } catch (e) {
+        console.warn("Firebase listener init warning:", e);
       }
-      listenToMasterData();
+      // Pre-load sample routes immediately so offline/content:// preview works without delay; Firebase overwrites when connected
+      if (!window.currentBelts || window.currentBelts.length === 0) {
+        window.currentBelts = [
+          {
+            id: "demo_belt_1",
+            name: "Sanjay Place Route",
+            day: "Monday",
+            doctors: [
+              { id: "d1", name: "Dr. R.K. Sharma", area: "Sanjay Place", landmark: "Near LIC Building", lat: 27.1983, lng: 78.0059, callCompletedTime: "10:30 AM", lastCallDate: getTodayDateString() },
+              { id: "d2", name: "Dr. Anurag Mittal", area: "MG Road", landmark: "Opp. St. John's", lat: 27.1912, lng: 78.0021, callCompletedTime: null, lastCallDate: null },
+              { id: "d3", name: "Dr. Sunita Gupta", area: "Lohar Gali", landmark: "Main Market", lat: 27.1845, lng: 78.0124, callCompletedTime: null, lastCallDate: null }
+            ]
+          },
+          {
+            id: "demo_belt_2",
+            name: "Tedi Bagiya Route",
+            day: "Friday",
+            doctors: [
+              { id: "d4", name: "Dr. V.K. Agarwal", area: "Tedi Bagiya", landmark: "Hathras Road", lat: 27.2051, lng: 78.0412, callCompletedTime: null, lastCallDate: null },
+              { id: "d5", name: "Dr. Neha Jain", area: "Ram Bagh", landmark: "Near Crossing", lat: 27.2015, lng: 78.0345, callCompletedTime: null, lastCallDate: null }
+            ]
+          }
+        ];
+        renderBeltDropdown();
+      }
     });
   </script>
 </body>
