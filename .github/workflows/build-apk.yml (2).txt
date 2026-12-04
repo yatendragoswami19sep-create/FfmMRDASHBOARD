@@ -1,0 +1,187 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Install ImageMagick & Fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick fonts-dejavu-core fonts-liberation
+
+      - name: Generate Dynamic Premium FieldRx Icon
+        run: |
+          if [ -f "icon.png" ]; then
+            echo "Using custom icon.png from repository root"
+          else
+            # Full-bleed rich emerald-teal & navy gradient background (no tiny shrunk inset box)
+            convert -size 1024x1024 gradient:"#041920-#0D6E5B" base_bg.png
+
+            # Bold centered medical shield + cross emblem sized cleanly within Android adaptive safe zone
+            convert -size 1024x1024 xc:none \
+              -draw "fill #0B1F44 stroke #34D399 stroke-width 18 polygon 512,180 770,290 730,610 512,830 294,610 254,290" \
+              -draw "fill #10B981 roundrectangle 472,330,552,610,16,16" \
+              -draw "fill #10B981 roundrectangle 372,430,652,510,16,16" \
+              -draw "fill #38BDF8 circle 655,305 695,305" \
+              shield_core.png
+
+            # Crisp bold Rx mark inside safe zone
+            convert -size 600x140 xc:transparent -font "Liberation-Sans-Bold" -pointsize 86 \
+              -gravity center -draw "fill #FFFFFF text 0,0 'Rx'" rx_badge.png
+
+            composite -gravity center base_bg.png shield_core.png step1.png
+            composite -gravity center -geometry +0+145 rx_badge.png step1.png icon.png
+          fi
+
+      - name: Build Android Project with Light Logo & Native Voice Prompt
+        run: |
+          mkdir app-build && cd app-build
+          npm init -y
+          npm install @capacitor/core@5 @capacitor/cli@5 @capacitor/android@5 @capacitor/geolocation@5 esbuild
+          
+          npx cap init "Field Rx" "com.fieldrx.app" --web-dir www
+          mkdir www
+          cp ../index.html www/index.html
+
+          # Bundle the Capacitor Geolocation JS proxy for this plain-HTML app.
+          cat << 'EOF' > gps-bridge.js
+          import { Geolocation } from '@capacitor/geolocation';
+          window.FieldRxGeolocation = Geolocation;
+          EOF
+          npx esbuild gps-bridge.js --bundle --format=iife --outfile=www/gps-bridge.js
+
+          # Load Capacitor bridge first, then the registered Geolocation plugin proxy.
+          sed -i 's#</head>#<script src="capacitor.js"></script><script src="gps-bridge.js"></script></head>#g' www/index.html
+
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.fieldrx.app",
+            "appName": "Field Rx",
+            "webDir": "www",
+            "server": {
+              "androidScheme": "https",
+              "hostname": "localhost"
+            },
+            "android": {
+              "allowMixedContent": true,
+              "captureInput": true,
+              "webContentsDebuggingEnabled": true
+            }
+          }
+          EOF
+
+          npx cap add android
+
+          # 1. INJECT SYSTEM REQUIREMENT PERMISSIONS (AUDIO, GPS & STORAGE NETWORK)
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          PERMS='    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />'
+          sed -i "/<manifest/a $PERMS" $MANIFEST
+
+          # 2. GRANT NATIVE MEDIA ACCESS DIRECTLY & INJECT SYSTEM DYNAMIC DIALOGS
+          MAIN_ACTIVITY="android/app/src/main/java/com/fieldrx/app/MainActivity.java"
+          cat << 'EOF' > $MAIN_ACTIVITY
+          package com.fieldrx.app;
+
+          import android.Manifest;
+          import android.content.pm.PackageManager;
+          import android.os.Bundle;
+          import android.webkit.PermissionRequest;
+          import android.webkit.GeolocationPermissions;
+          import android.webkit.WebChromeClient;
+          import androidx.core.app.ActivityCompat;
+          import androidx.core.content.ContextCompat;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              private static final int REQUEST_CODE_VOICE = 200;
+
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+
+                  // Ask for microphone independently. Capacitor Geolocation requests
+                  // location permission at the moment the user starts a GPS action.
+                  if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                      ActivityCompat.requestPermissions(this, new String[]{
+                          Manifest.permission.RECORD_AUDIO
+                      }, REQUEST_CODE_VOICE);
+                  }
+
+                  // WEBVIEW SYSTEM OVERRIDE MIC RESOURCE
+                  if (this.getBridge() != null && this.getBridge().getWebView() != null) {
+                      this.getBridge().getWebView().setWebChromeClient(new WebChromeClient() {
+                          @Override
+                          public void onPermissionRequest(final PermissionRequest request) {
+                              runOnUiThread(new Runnable() {
+                                  @Override
+                                  public void run() {
+                                      request.grant(request.getResources());
+                                  }
+                              });
+                          }
+
+                          @Override
+                          public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+                              callback.invoke(origin, true, false);
+                          }
+                      });
+                  }
+              }
+          }
+          EOF
+
+          # 3. CONVERT 512x512 HIGH-RES ICON (NO IMAGE FAILURE OVERRIDE)
+          RES_DIR="android/app/src/main/res"
+          cp ../icon.png .
+          
+          convert icon.png -resize 48x48 $RES_DIR/mipmap-mdpi/ic_launcher.png
+          convert icon.png -resize 48x48 $RES_DIR/mipmap-mdpi/ic_launcher_round.png
+          convert icon.png -resize 48x48 $RES_DIR/mipmap-mdpi/ic_launcher_foreground.png
+
+          convert icon.png -resize 72x72 $RES_DIR/mipmap-hdpi/ic_launcher.png
+          convert icon.png -resize 72x72 $RES_DIR/mipmap-hdpi/ic_launcher_round.png
+          convert icon.png -resize 72x72 $RES_DIR/mipmap-hdpi/ic_launcher_foreground.png
+
+          convert icon.png -resize 96x96 $RES_DIR/mipmap-xhdpi/ic_launcher.png
+          convert icon.png -resize 96x96 $RES_DIR/mipmap-xhdpi/ic_launcher_round.png
+          convert icon.png -resize 96x96 $RES_DIR/mipmap-xhdpi/ic_launcher_foreground.png
+
+          convert icon.png -resize 144x144 $RES_DIR/mipmap-xxhdpi/ic_launcher.png
+          convert icon.png -resize 144x144 $RES_DIR/mipmap-xxhdpi/ic_launcher_round.png
+          convert icon.png -resize 144x144 $RES_DIR/mipmap-xxhdpi/ic_launcher_foreground.png
+
+          convert icon.png -resize 192x192 $RES_DIR/mipmap-xxxhdpi/ic_launcher.png
+          convert icon.png -resize 192x192 $RES_DIR/mipmap-xxxhdpi/ic_launcher_round.png
+          convert icon.png -resize 192x192 $RES_DIR/mipmap-xxxhdpi/ic_launcher_foreground.png
+
+          npx cap sync android
+
+          sed -i 's/<string name="app_name">.*<\/string>/<string name="app_name">Field Rx<\/string>/g' android/app/src/main/res/values/strings.xml
+          sed -i 's/<string name="title_activity_main">.*<\/string>/<string name="title_activity_main">Field Rx<\/string>/g' android/app/src/main/res/values/strings.xml
+
+          cd android
+          chmod +x ./gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload Field Rx APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Field-Rx-APK
+          path: app-build/android/app/build/outputs/apk/debug/app-debug.apk
